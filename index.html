@@ -231,6 +231,8 @@
       font-weight: 700;
       padding: 3px 8px;
       border-radius: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .plat-쿠파스 { background: #fff0f0; color: #e11d48; }
     .plat-브커 { background: #ecfdf5; color: #059669; }
@@ -240,13 +242,16 @@
     .deal-tags {
       display: flex;
       align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
       gap: 6px;
-      flex-shrink: 0;
+      min-width: 0;
     }
     .discount-tag {
       font-size: 12px;
       font-weight: 700;
       color: var(--accent);
+      text-align: right;
     }
     .urgent-tag {
       font-size: 11px;
