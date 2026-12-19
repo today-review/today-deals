@@ -85,6 +85,43 @@
       color: #fff;
       border-color: var(--text);
     }
+    .sort-row {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      margin: -6px 0 14px;
+    }
+    .sort-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .sort-group {
+      display: inline-flex;
+      gap: 3px;
+      padding: 3px;
+      background: #e9edf2;
+      border-radius: 10px;
+    }
+    .sort-btn {
+      border: 0;
+      background: transparent;
+      color: #4b5563;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.2;
+      cursor: pointer;
+      white-space: nowrap;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .sort-btn.active {
+      background: #fff;
+      color: var(--accent);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.14);
+    }
     .list {
       display: flex;
       flex-direction: column;
@@ -170,13 +207,35 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       margin-top: 2px;
-      gap: 10px;
+      gap: 8px 10px;
+    }
+    .deal-price-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex-wrap: nowrap;
+    }
+    .deal-pct {
+      display: inline-block;
+      background: linear-gradient(135deg, #ff4b4b 0%, #ff6b4a 100%);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      padding: 4px 8px;
+      border-radius: 8px;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .deal-price {
       font-size: 16px;
       font-weight: 800;
       color: #111827;
+      white-space: nowrap;
     }
     .deal-link {
       display: inline-flex;
@@ -190,6 +249,13 @@
       padding: 9px 14px;
       border-radius: 10px;
       white-space: nowrap;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+    @media (max-width: 380px) {
+      .deal-pct { font-size: 13px; padding: 3px 6px; }
+      .deal-price { font-size: 15px; }
+      .deal-link { padding: 8px 11px; font-size: 12.5px; }
     }
     .empty-box {
       background: #fff;
@@ -235,6 +301,15 @@
       <button class="filter-btn" data-plat="지큐">G마켓</button>
     </div>
 
+    <div class="sort-row" id="sortRow" role="group" aria-label="정렬">
+      <span class="sort-label">정렬</span>
+      <div class="sort-group">
+        <button class="sort-btn active" data-sort="default">기본순</button>
+        <button class="sort-btn" data-sort="discount">할인율 높은순</button>
+        <button class="sort-btn" data-sort="price">낮은 가격순</button>
+      </div>
+    </div>
+
     <div class="list" id="dealList">
       <div class="empty-box">오늘의 특가 리스트를 불러오고 있어요...</div>
     </div>
@@ -251,6 +326,7 @@
     const SUPABASE_KEY = "sb_publishable_s6kmXZMAJqIATTd-5JP8Yg_gpX0p8Hd";
     let allItems = [];
     let currentFilter = "ALL";
+    let currentSort = "default";
     let updatedLabel = null;
     const URGENT_MS = 6 * 60 * 60 * 1000;
 
@@ -300,6 +376,30 @@
       }[c]));
     }
 
+    function parsePrice(v) {
+      if (typeof v === "number") return isFinite(v) ? v : null;
+      const digits = String(v || "").replace(/[^0-9]/g, "");
+      if (!digits) return null;
+      const n = Number(digits);
+      return isFinite(n) ? n : null;
+    }
+
+    // 할인율: discount_pct 숫자가 있으면 우선 사용, 없으면 discount 문자열의 정상가/기존가와 price 비교로 계산
+    function calcDiscountPct(item) {
+      if (!item) return null;
+      const dp = item.discount_pct;
+      if (dp !== null && dp !== undefined && dp !== "" && isFinite(Number(dp))) {
+        return Math.round(Number(dp));
+      }
+      const m = String(item.discount || "").match(/(?:정상가|기존가)\s*([0-9][0-9,]*)\s*원/);
+      if (!m) return null;
+      const orig = Number(m[1].replace(/,/g, ""));
+      const price = parsePrice(item.price);
+      if (!isFinite(orig) || orig <= 0 || price === null) return null;
+      if (orig > price) return Math.round((orig - price) / orig * 100);
+      return null;
+    }
+
     function render() {
       const box = document.getElementById("dealList");
       const now = Date.now();
@@ -308,14 +408,33 @@
         document.getElementById("updatedAt").textContent =
           `${updatedLabel} · 총 ${active.length}개` + (hidden > 0 ? ` · 종료 ${hidden}건 자동 숨김` : "");
       }
-      const items = currentFilter === "ALL"
+      const filtered = currentFilter === "ALL"
         ? active
         : active.filter(x => x.it.platform === currentFilter);
 
-      if (!items.length) {
+      if (!filtered.length) {
         box.innerHTML = '<div class="empty-box">오늘의 특가템이 아직 업데이트 전이거나<br/>선택한 카테고리의 상품이 없습니다.</div>' +
           (hidden > 0 ? `<div class="ended-note">· 종료 ${hidden}건 자동 숨김</div>` : "");
         return;
+      }
+
+      const items = filtered.map(x => ({ ...x, pct: calcDiscountPct(x.it) }));
+      if (currentSort === "discount") {
+        items.sort((a, b) => {
+          if (a.pct === null && b.pct === null) return 0;
+          if (a.pct === null) return 1;
+          if (b.pct === null) return -1;
+          return b.pct - a.pct;
+        });
+      } else if (currentSort === "price") {
+        items.sort((a, b) => {
+          const pa = parsePrice(a.it.price);
+          const pb = parsePrice(b.it.price);
+          if (pa === null && pb === null) return 0;
+          if (pa === null) return 1;
+          if (pb === null) return -1;
+          return pa - pb;
+        });
       }
 
       box.innerHTML = items.map((x, idx) => {
@@ -335,7 +454,10 @@
             <div class="deal-title">${idx + 1}. ${esc(it.title)}</div>
             ${it.note ? `<div class="deal-note">${esc(it.note)}</div>` : ""}
             <div class="deal-bottom">
-              <div class="deal-price">${esc(it.price || "")}</div>
+              <div class="deal-price-row">
+                ${x.pct !== null ? `<span class="deal-pct">${x.pct}%</span>` : ""}
+                <div class="deal-price">${esc(it.price || "")}</div>
+              </div>
               <a class="deal-link" href="${esc(it.url)}" target="_blank" rel="noopener noreferrer">특가 보러가기 →</a>
             </div>
           </div>
@@ -350,6 +472,15 @@
       document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       currentFilter = btn.dataset.plat;
+      render();
+    });
+
+    document.getElementById("sortRow").addEventListener("click", (e) => {
+      const btn = e.target.closest(".sort-btn");
+      if (!btn) return;
+      document.querySelectorAll(".sort-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentSort = btn.dataset.sort;
       render();
     });
 
