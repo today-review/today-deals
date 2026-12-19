@@ -135,10 +135,25 @@
     .plat-토쉐 { background: #eff6ff; color: #2563eb; }
     .plat-지큐 { background: #fef9c3; color: #854d0e; }
     .plat-기타 { background: #f3f4f6; color: #4b5563; }
+    .deal-tags {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
     .discount-tag {
       font-size: 12px;
       font-weight: 700;
       color: var(--accent);
+    }
+    .urgent-tag {
+      font-size: 11px;
+      font-weight: 800;
+      color: #fff;
+      background: var(--accent);
+      padding: 3px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
     }
     .deal-title {
       font-size: 15px;
@@ -186,6 +201,12 @@
       font-size: 14px;
       line-height: 1.6;
     }
+    .ended-note {
+      text-align: center;
+      font-size: 11px;
+      color: #94a3b8;
+      padding: 2px 0;
+    }
     .notice {
       margin-top: 20px;
       padding: 14px;
@@ -230,6 +251,35 @@
     const SUPABASE_KEY = "sb_publishable_s6kmXZMAJqIATTd-5JP8Yg_gpX0p8Hd";
     let allItems = [];
     let currentFilter = "ALL";
+    let updatedLabel = null;
+    const URGENT_MS = 6 * 60 * 60 * 1000;
+
+    // ends_at: "YYYY-MM-DDTHH:mm:ss+09:00" / "YYYY-MM-DD HH:mm" / "YYYY-MM-DD" (오프셋 없으면 KST +09:00)
+    function parseEndsAt(v) {
+      if (v === null || v === undefined) return null;
+      let s = String(v).trim();
+      if (!s) return null;
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) {
+        s += "T23:59:59+09:00";
+      } else if (/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2})?$/.test(s)) {
+        s = s.replace(" ", "T");
+        if (s.length === 16) s += ":00";
+        s += "+09:00";
+      }
+      const t = Date.parse(s);
+      return isNaN(t) ? null : t;
+    }
+
+    function splitActive(list, now) {
+      const active = [];
+      let hidden = 0;
+      for (const it of list || []) {
+        const end = parseEndsAt(it && it.ends_at);
+        if (end !== null && end <= now) { hidden++; continue; }
+        active.push({ it, end });
+      }
+      return { active, hidden };
+    }
 
     function platClass(p) {
       if (p === "쿠파스" || p === "브커" || p === "토쉐" || p === "지큐") return "plat-" + p;
@@ -252,22 +302,35 @@
 
     function render() {
       const box = document.getElementById("dealList");
+      const now = Date.now();
+      const { active, hidden } = splitActive(allItems, now);
+      if (updatedLabel !== null) {
+        document.getElementById("updatedAt").textContent =
+          `${updatedLabel} · 총 ${active.length}개` + (hidden > 0 ? ` · 종료 ${hidden}건 자동 숨김` : "");
+      }
       const items = currentFilter === "ALL"
-        ? allItems
-        : allItems.filter(it => it.platform === currentFilter);
+        ? active
+        : active.filter(x => x.it.platform === currentFilter);
 
       if (!items.length) {
-        box.innerHTML = '<div class="empty-box">오늘의 특가템이 아직 업데이트 전이거나<br/>선택한 카테고리의 상품이 없습니다.</div>';
+        box.innerHTML = '<div class="empty-box">오늘의 특가템이 아직 업데이트 전이거나<br/>선택한 카테고리의 상품이 없습니다.</div>' +
+          (hidden > 0 ? `<div class="ended-note">· 종료 ${hidden}건 자동 숨김</div>` : "");
         return;
       }
 
-      box.innerHTML = items.map((it, idx) => `
+      box.innerHTML = items.map((x, idx) => {
+        const it = x.it;
+        const urgent = x.end !== null && (x.end - now) <= URGENT_MS;
+        return `
         <div class="deal-card">
           ${it.image ? `<img class="deal-thumb" src="${esc(it.image)}" alt="" loading="lazy" />` : ""}
           <div class="deal-body">
             <div class="deal-top">
               <span class="plat-badge ${platClass(it.platform)}">${esc(platLabel(it.platform))}</span>
-              ${it.discount ? `<span class="discount-tag">${esc(it.discount)}</span>` : ""}
+              <span class="deal-tags">
+                ${urgent ? `<span class="urgent-tag" title="${esc(new Date(x.end).toLocaleString("ko-KR", {timeZone: "Asia/Seoul"}))} 마감">마감 임박</span>` : ""}
+                ${it.discount ? `<span class="discount-tag">${esc(it.discount)}</span>` : ""}
+              </span>
             </div>
             <div class="deal-title">${idx + 1}. ${esc(it.title)}</div>
             ${it.note ? `<div class="deal-note">${esc(it.note)}</div>` : ""}
@@ -277,7 +340,8 @@
             </div>
           </div>
         </div>
-      `).join("");
+      `;
+      }).join("") + (hidden > 0 ? `<div class="ended-note">· 종료 ${hidden}건 자동 숨김</div>` : "");
     }
 
     document.getElementById("filterBar").addEventListener("click", (e) => {
@@ -311,7 +375,7 @@
         const parsed = JSON.parse(latest.body);
         allItems = Array.isArray(parsed) ? parsed : (parsed.items || []);
         const dateText = (parsed && parsed.updated_at) ? parsed.updated_at : latest.created_at.slice(0, 10);
-        document.getElementById("updatedAt").textContent = `업데이트: ${dateText} · 총 ${allItems.length}개`;
+        updatedLabel = `업데이트: ${dateText}`;
         render();
       } catch (err) {
         document.getElementById("updatedAt").textContent = "불러오기 오류";
