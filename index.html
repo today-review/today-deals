@@ -133,6 +133,7 @@
     .plat-쿠파스 { background: #fff0f0; color: #e11d48; }
     .plat-브커 { background: #ecfdf5; color: #059669; }
     .plat-토쉐 { background: #eff6ff; color: #2563eb; }
+    .plat-지큐 { background: #fef9c3; color: #854d0e; }
     .plat-기타 { background: #f3f4f6; color: #4b5563; }
     .discount-tag {
       font-size: 12px;
@@ -201,7 +202,7 @@
     <div class="hero">
       <div class="hero-badge">DAILY HOT DEALS</div>
       <h1>🔥 오늘의 특가템 모음</h1>
-      <p>쿠팡·네이버 브랜드커넥트·토스쇼핑에서 고른 오늘의 실속 특가를 매일 아침 모아드려요.</p>
+      <p>쿠팡·네이버 브랜드커넥트·토스쇼핑·G마켓에서 고른 오늘의 실속 특가를 모아드려요.</p>
       <div class="updated" id="updatedAt">불러오는 중...</div>
     </div>
 
@@ -210,6 +211,7 @@
       <button class="filter-btn" data-plat="쿠파스">쿠팡</button>
       <button class="filter-btn" data-plat="브커">네이버 브커</button>
       <button class="filter-btn" data-plat="토쉐">토스쇼핑</button>
+      <button class="filter-btn" data-plat="지큐">G마켓</button>
     </div>
 
     <div class="list" id="dealList">
@@ -218,7 +220,8 @@
 
     <div class="notice">
       ※ 가격·재고·할인율은 접속 시점에 따라 변동되거나 조기 품절될 수 있습니다.<br />
-      ※ 일부 링크는 쿠팡 파트너스, 네이버 브랜드커넥트, 토스 쉐어링크 활동의 일환으로 이에 따른 일정액의 수수료를 제공받습니다.
+      ※ 일부 링크는 쿠팡 파트너스, 네이버 브랜드커넥트, 토스 쉐어링크, G마켓 큐레이터 활동의 일환으로 이에 따른 일정액의 수수료를 제공받습니다.<br />
+      ※ 제휴 링크가 아직 발급되지 않은 상품은 공식 상품 링크로 먼저 연결되어 있습니다.
     </div>
   </div>
 
@@ -229,7 +232,7 @@
     let currentFilter = "ALL";
 
     function platClass(p) {
-      if (p === "쿠파스" || p === "브커" || p === "토쉐") return "plat-" + p;
+      if (p === "쿠파스" || p === "브커" || p === "토쉐" || p === "지큐") return "plat-" + p;
       return "plat-기타";
     }
 
@@ -237,6 +240,7 @@
       if (p === "쿠파스") return "쿠팡";
       if (p === "브커") return "네이버 브랜드커넥트";
       if (p === "토쉐") return "토스 쉐어링크";
+      if (p === "지큐") return "G마켓 큐레이터";
       return p || "특가";
     }
 
