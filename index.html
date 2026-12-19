@@ -96,9 +96,27 @@
       border-radius: 16px;
       padding: 15px 16px;
       display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    }
+    .deal-thumb {
+      width: 76px;
+      height: 76px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1px solid #eef1f5;
+      background: #f8fafc;
+      flex-shrink: 0;
+      display: block;
+    }
+    .deal-body {
+      display: flex;
       flex-direction: column;
       gap: 8px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+      flex: 1;
+      min-width: 0;
     }
     .deal-top {
       display: flex;
@@ -241,15 +259,18 @@
 
       box.innerHTML = items.map((it, idx) => `
         <div class="deal-card">
-          <div class="deal-top">
-            <span class="plat-badge ${platClass(it.platform)}">${esc(platLabel(it.platform))}</span>
-            ${it.discount ? `<span class="discount-tag">${esc(it.discount)}</span>` : ""}
-          </div>
-          <div class="deal-title">${idx + 1}. ${esc(it.title)}</div>
-          ${it.note ? `<div class="deal-note">${esc(it.note)}</div>` : ""}
-          <div class="deal-bottom">
-            <div class="deal-price">${esc(it.price || "")}</div>
-            <a class="deal-link" href="${esc(it.url)}" target="_blank" rel="noopener noreferrer">특가 보러가기 →</a>
+          ${it.image ? `<img class="deal-thumb" src="${esc(it.image)}" alt="" loading="lazy" />` : ""}
+          <div class="deal-body">
+            <div class="deal-top">
+              <span class="plat-badge ${platClass(it.platform)}">${esc(platLabel(it.platform))}</span>
+              ${it.discount ? `<span class="discount-tag">${esc(it.discount)}</span>` : ""}
+            </div>
+            <div class="deal-title">${idx + 1}. ${esc(it.title)}</div>
+            ${it.note ? `<div class="deal-note">${esc(it.note)}</div>` : ""}
+            <div class="deal-bottom">
+              <div class="deal-price">${esc(it.price || "")}</div>
+              <a class="deal-link" href="${esc(it.url)}" target="_blank" rel="noopener noreferrer">특가 보러가기 →</a>
+            </div>
           </div>
         </div>
       `).join("");
