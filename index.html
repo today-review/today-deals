@@ -122,6 +122,71 @@
       color: var(--accent);
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.14);
     }
+    .toss-pin-card {
+      background: linear-gradient(135deg, #e8f3ff 0%, #f5faff 100%);
+      border: 1px solid #cfe4ff;
+      border-radius: 18px;
+      padding: 18px 16px 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 14px rgba(49, 130, 246, 0.10);
+    }
+    .toss-pin-card[hidden] { display: none; }
+    .toss-pin-badge {
+      display: inline-block;
+      background: #3182f6;
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      letter-spacing: -0.01em;
+    }
+    .toss-pin-title {
+      margin: 0 0 6px;
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.35;
+      letter-spacing: -0.02em;
+      color: #191f28;
+    }
+    .toss-pin-desc {
+      margin: 0 0 14px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #4e5968;
+    }
+    .toss-pin-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .toss-pin-btn {
+      flex: 1 1 140px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.2;
+      padding: 12px 12px;
+      border-radius: 12px;
+      white-space: nowrap;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .toss-pin-btn.primary {
+      background: #3182f6;
+      color: #fff;
+      border: 1px solid #3182f6;
+      box-shadow: 0 3px 10px rgba(49, 130, 246, 0.25);
+    }
+    .toss-pin-btn.ghost {
+      background: #fff;
+      color: #3182f6;
+      border: 1px solid #cfe4ff;
+    }
     .list {
       display: flex;
       flex-direction: column;
@@ -310,6 +375,16 @@
       </div>
     </div>
 
+    <section class="toss-pin-card" id="tossPinCard" aria-label="토스쇼핑 고정 특가">
+      <div class="toss-pin-badge">토스쇼핑 · 고정 특가</div>
+      <h2 class="toss-pin-title">매일 00시 개인별로 바뀌는 토스 오늘의 특가</h2>
+      <p class="toss-pin-desc">접속 시점·계정마다 특가 상품과 가격이 다르게 열려요. 토스쇼핑 쉐어링크 활동의 일환으로 일정액의 수수료를 제공받습니다.</p>
+      <div class="toss-pin-actions">
+        <a class="toss-pin-btn primary" href="https://toss.shopping/_m/j5kAYde9" target="_blank" rel="noopener noreferrer sponsored">오늘의 특가 보기 →</a>
+        <a class="toss-pin-btn ghost" href="https://toss.shopping/_m/dxbsbCH2" target="_blank" rel="noopener noreferrer sponsored">토스쇼핑 홈 →</a>
+      </div>
+    </section>
+
     <div class="list" id="dealList">
       <div class="empty-box">오늘의 특가 리스트를 불러오고 있어요...</div>
     </div>
@@ -402,6 +477,8 @@
 
     function render() {
       const box = document.getElementById("dealList");
+      const pin = document.getElementById("tossPinCard");
+      if (pin) pin.hidden = !(currentFilter === "ALL" || currentFilter === "토쉐");
       const now = Date.now();
       const { active, hidden } = splitActive(allItems, now);
       if (updatedLabel !== null) {
@@ -413,7 +490,9 @@
         : active.filter(x => x.it.platform === currentFilter);
 
       if (!filtered.length) {
-        box.innerHTML = '<div class="empty-box">오늘의 특가템이 아직 업데이트 전이거나<br/>선택한 카테고리의 상품이 없습니다.</div>' +
+        box.innerHTML = (currentFilter === "토쉐"
+          ? '<div class="empty-box">아직 등록된 토스쇼핑 상품이 없어요.<br/>위 고정 배너에서 오늘의 개인별 특가와 토스쇼핑 홈을 확인해 보세요.</div>'
+          : '<div class="empty-box">오늘의 특가템이 아직 업데이트 전이거나<br/>선택한 카테고리의 상품이 없습니다.</div>') +
           (hidden > 0 ? `<div class="ended-note">· 종료 ${hidden}건 자동 숨김</div>` : "");
         return;
       }
