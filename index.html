@@ -760,12 +760,13 @@
         const c = getCategory(x.it);
         catCounts[c] = (catCounts[c] || 0) + 1;
       }
-      const chips = [{ label: "전체", emoji: "", count: platFiltered.length }];
+      const chips = [{ label: "전체", emoji: "", count: platFiltered.length, value: "ALL" }];
       for (const c of CATEGORIES) chips.push({ label: c.label, emoji: c.emoji, count: catCounts[c.label] || 0 });
       if (catCounts[OTHER_CAT.label]) chips.push({ label: OTHER_CAT.label, emoji: OTHER_CAT.emoji, count: catCounts[OTHER_CAT.label] });
       catBar.innerHTML = chips.map(c => {
-        const isActive = currentCategory === c.label;
-        return `<button type="button" class="cat-btn${isActive ? " active" : ""}${c.count === 0 && !isActive ? " zero" : ""}" data-cat="${esc(c.label)}" aria-pressed="${isActive}">${c.emoji ? esc(c.emoji) + " " : ""}${esc(c.label)} <span class="cat-count">${c.count}</span></button>`;
+        const value = c.value || c.label;
+        const isActive = currentCategory === value;
+        return `<button type="button" class="cat-btn${isActive ? " active" : ""}${c.count === 0 && !isActive ? " zero" : ""}" data-cat="${esc(value)}" aria-pressed="${isActive}">${c.emoji ? esc(c.emoji) + " " : ""}${esc(c.label)} <span class="cat-count">${c.count}</span></button>`;
       }).join("");
 
       const showGroupToggle = currentCategory === "ALL";
