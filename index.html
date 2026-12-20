@@ -95,6 +95,9 @@
       -webkit-overflow-scrolling: touch;
     }
     .cat-bar::-webkit-scrollbar { display: none; }
+    @media (min-width: 600px) {
+      .cat-bar { flex-wrap: wrap; overflow-x: visible; }
+    }
     .cat-btn {
       display: inline-flex;
       align-items: center;
