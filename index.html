@@ -366,6 +366,45 @@
       gap: 12px;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
     }
+    .deal-card.hot-card {
+      border-color: #ffd2c4;
+      box-shadow: 0 3px 10px rgba(255, 75, 75, 0.07);
+    }
+    .deal-card.pick-card {
+      border: 1.5px solid #10b981;
+      background: linear-gradient(180deg, #f3fdf8 0%, #ffffff 58%);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.10), 0 4px 14px rgba(16, 185, 129, 0.14);
+      scroll-margin-top: 14px;
+    }
+    .flag-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: -2px;
+    }
+    .flag-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .flag-badge.pick {
+      color: #fff;
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      box-shadow: 0 2px 6px rgba(16, 185, 129, 0.28);
+    }
+    .flag-badge.hot {
+      color: #fff;
+      background: linear-gradient(135deg, #ff4b4b 0%, #ff7a3d 100%);
+      box-shadow: 0 2px 6px rgba(255, 75, 75, 0.24);
+    }
     .deal-thumb {
       width: 76px;
       height: 76px;
@@ -625,7 +664,15 @@
     let currentSort = "default";
     let groupByCategory = false;
     let updatedLabel = null;
+    let dealParam = "";
+    let pickedItem = null;
+    let autoScrolledToPick = false;
     const URGENT_MS = 6 * 60 * 60 * 1000;
+
+    // 스레드 전용 딥링크: ?deal=<id | slug | 결정적 키 | 상품 URL 코드 | 상품명>
+    try {
+      dealParam = (new URLSearchParams(window.location.search).get("deal") || "").trim();
+    } catch (e) { dealParam = ""; }
 
     // 카테고리 정의: 상품에 category 필드가 있으면 그 값을 우선 사용하고, 없으면 제목 키워드로 자동 분류
     const CATEGORIES = [
@@ -742,6 +789,91 @@
       }[c]));
     }
 
+    // ── 딥링크(?deal=) / 대표 픽(오늘의 HOT) 식별자 ──────────────────────────
+    // 상품 데이터에 id/slug/key 가 있으면 그 값을, 없으면 url(없으면 platform|title)의
+    // FNV-1a 32bit 해시(base36)를 결정적 키로 사용한다. (목록 순서와 무관하게 항상 같은 값)
+    function fnv1a(str) {
+      let h = 0x811c9dc5;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 0x01000193);
+      }
+      return h >>> 0;
+    }
+
+    function dealKey(it) {
+      if (!it || typeof it !== "object") return "";
+      if (it.id !== undefined && it.id !== null && String(it.id).trim() !== "") return String(it.id).trim();
+      if (it.slug !== undefined && it.slug !== null && String(it.slug).trim() !== "") return String(it.slug).trim();
+      if (it.key !== undefined && it.key !== null && String(it.key).trim() !== "") return String(it.key).trim();
+      const basis = String(it.url || "") || (String(it.platform || "") + "|" + String(it.title || ""));
+      return fnv1a(basis).toString(36);
+    }
+
+    function normToken(s) {
+      return String(s || "").trim().toLowerCase();
+    }
+
+    function normText(s) {
+      return String(s || "").toLowerCase().replace(/[\s·・\/_.()\[\]{}+\-]+/g, "");
+    }
+
+    function urlAliases(url) {
+      const u = String(url || "").trim();
+      if (!u) return [];
+      const out = [normToken(u)];
+      try {
+        const p = new URL(u);
+        out.push(normToken(p.hostname + p.pathname));
+        const segs = p.pathname.split("/").filter(Boolean);
+        if (segs.length) out.push(normToken(segs[segs.length - 1]));
+      } catch (e) { /* ignore */ }
+      return out;
+    }
+
+    // 현재 판매 중(active) 상품 중에서만 찾는다. 없는/만료/숨김 상품이면 null → 기존 목록 그대로 표시.
+    function findDealItem(active, param) {
+      const raw = String(param || "").trim();
+      if (!raw) return null;
+      let decoded = raw;
+      try { decoded = decodeURIComponent(raw); } catch (e) { /* keep raw */ }
+      const q = normToken(decoded);
+      if (!q) return null;
+      const qText = normText(decoded);
+      for (const x of active) {
+        const it = x.it;
+        const ids = [it.id, it.slug, it.key, dealKey(it)].map(normToken).filter(Boolean);
+        if (ids.indexOf(q) !== -1) return it;
+      }
+      for (const x of active) {
+        if (urlAliases(x.it.url).indexOf(q) !== -1) return x.it;
+      }
+      for (const x of active) {
+        if (qText && normText(x.it.title) === qText) return x.it;
+      }
+      return null;
+    }
+
+    function flagOn(v) {
+      return v === true || v === 1 || v === "true" || v === "1" || v === "Y" || v === "y";
+    }
+
+    function isExplicitFeatured(it) {
+      return !!(it && (flagOn(it.featured) || flagOn(it.hot)));
+    }
+
+    // 대표 픽: 데이터에 featured/hot 이 true 인 상품이 있으면 그 상품(데이터 순, 최대 2개).
+    // 없으면 현재 판매 중인 상품 중 표시 할인율(기존가/정상가 기준으로 계산된 pct) 상위 1~2개를 자동 선정.
+    function pickHotItems(active) {
+      const explicit = active.filter(x => isExplicitFeatured(x.it));
+      if (explicit.length) return explicit.slice(0, 2).map(x => x.it);
+      const ranked = active
+        .map((x, i) => ({ it: x.it, i, pct: calcDiscountPct(x.it) }))
+        .filter(o => o.pct !== null && o.pct > 0 && o.it && o.it.featured !== false && o.it.hot !== false)
+        .sort((a, b) => (b.pct - a.pct) || (a.i - b.i));
+      return ranked.slice(0, 2).map(o => o.it);
+    }
+
     function parsePrice(v) {
       if (typeof v === "number") return isFinite(v) ? v : null;
       const digits = String(v || "").replace(/[^0-9]/g, "");
@@ -792,10 +924,15 @@
       const it = x.it;
       const urgent = x.end !== null && (x.end - now) <= URGENT_MS;
       const cat = getCategory(it);
+      const isPick = !!x.picked;
+      const isHot = !!x.hot;
+      const cardClass = "deal-card" + (isHot ? " hot-card" : "") + (isPick ? " pick-card" : "");
+      const flagRow = (isPick || isHot) ? `
+            <div class="flag-row">${isPick ? `<span class="flag-badge pick">✨ 오늘의 픽</span>` : ""}${isHot ? `<span class="flag-badge hot">🔥 오늘의 HOT</span>` : ""}</div>` : "";
       return `
-        <div class="deal-card">
+        <div class="${cardClass}"${isPick ? ' id="pickCard"' : ""} data-deal="${esc(dealKey(it))}">
           ${it.image ? `<img class="deal-thumb" src="${esc(it.image)}" alt="" loading="lazy" onerror="if(!this.dataset.retried){this.dataset.retried=1;this.src=this.src.split('?')[0]+'?retry='+Date.now();}" />` : ""}
-          <div class="deal-body">
+          <div class="deal-body">${flagRow}
             <div class="deal-top">
               <span class="deal-top-left">
                 <span class="plat-badge ${platClass(it.platform)}">${esc(platLabel(it.platform))}</span>
@@ -828,6 +965,18 @@
       if (pin) pin.hidden = !(currentFilter === "ALL" || currentFilter === "토쉐");
       const now = Date.now();
       const { active, hidden } = splitActive(allItems, now);
+
+      // 딥링크 픽: active 목록에서만 찾는다. 만료·없는 상품이면 조용히 일반 목록.
+      let resolvedPick = null;
+      if (dealParam) {
+        if (!pickedItem || !active.some(x => x.it === pickedItem)) pickedItem = findDealItem(active, dealParam);
+        if (pickedItem && active.some(x => x.it === pickedItem)) resolvedPick = pickedItem;
+      }
+      // 대표 픽(오늘의 HOT): featured/hot 명시가 없으면 검증된 할인율 상위 1~2개
+      const hotItems = pickHotItems(active);
+      const hotSet = new Set(hotItems);
+      const hotRank = new Map(hotItems.map((it, i) => [it, i]));
+
       if (updatedLabel !== null) {
         document.getElementById("updatedAt").textContent =
           `${updatedLabel} · 총 ${active.length}개` + (hidden > 0 ? ` · 종료 ${hidden}건 자동 숨김` : "");
@@ -877,24 +1026,52 @@
       }
 
       const items = sortItems(filtered.map(x => ({ ...x, pct: calcDiscountPct(x.it) })));
+      items.forEach(o => {
+        o.picked = !!(resolvedPick && o.it === resolvedPick);
+        o.hot = hotSet.has(o.it);
+      });
       const grouped = showGroupToggle && groupByCategory;
+      const hoistHot = currentSort === "default" && currentCategory === "ALL";
       let html = "";
 
       if (grouped) {
         const order = CATEGORIES.map(c => c.label).concat([OTHER_CAT.label]);
         const sections = order
-          .map(label => ({ label, items: items.filter(x => getCategory(x.it) === label) }))
+          .map(label => ({ label, items: items.filter(x => getCategory(x.it) === label && !x.picked) }))
           .filter(s => s.items.length);
-        html = sections.map(sec => `
+        const pickedEntry = items.find(x => x.picked);
+        const pickedCat = pickedEntry ? getCategory(pickedEntry.it) : null;
+        html = (pickedEntry ? `
+          <div class="cat-section">${cardHtml(pickedEntry, 0, now, true)}</div>` : "") +
+          sections.map(sec => `
           <div class="cat-section">
-            <div class="cat-head">${esc(catEmoji(sec.label) + " " + sec.label)} <span class="cat-head-count">${sec.items.length}</span></div>
+            <div class="cat-head">${esc(catEmoji(sec.label) + " " + sec.label)} <span class="cat-head-count">${sec.items.length + (pickedCat === sec.label ? 1 : 0)}</span></div>
             ${sec.items.map((x, i) => cardHtml(x, i, now, false)).join("")}
           </div>
         `).join("");
       } else {
-        html = items.map((x, idx) => cardHtml(x, idx, now, currentCategory === "ALL")).join("");
+        // 딥링크 픽은 항상 맨 위, HOT 픽은 기본순·전체 카테고리일 때 그 다음 상단에 고정
+        let ordered = items;
+        if (resolvedPick || hoistHot) {
+          const pickList = items.filter(x => x.picked);
+          const hotList = hoistHot
+            ? items.filter(x => !x.picked && x.hot).sort((a, b) => (hotRank.get(a.it) ?? 99) - (hotRank.get(b.it) ?? 99))
+            : [];
+          const rest = items.filter(x => !x.picked && hotList.indexOf(x) === -1);
+          ordered = pickList.concat(hotList, rest);
+        }
+        html = ordered.map((x, idx) => cardHtml(x, idx, now, currentCategory === "ALL")).join("");
       }
       box.innerHTML = html + (hidden > 0 ? `<div class="ended-note">· 종료 ${hidden}건 자동 숨김</div>` : "");
+
+      // 딥링크로 들어온 경우 픽 카드가 보이도록 한 번만 스크롤
+      if (resolvedPick && !autoScrolledToPick) {
+        autoScrolledToPick = true;
+        const el = document.getElementById("pickCard");
+        if (el && el.scrollIntoView) {
+          requestAnimationFrame(() => el.scrollIntoView({ behavior: "smooth", block: "start" }));
+        }
+      }
     }
 
     document.getElementById("filterBar").addEventListener("click", (e) => {
