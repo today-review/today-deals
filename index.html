@@ -337,7 +337,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      flex-wrap: wrap;
+      gap: 4px 8px;
     }
     .plat-badge {
       font-size: 11px;
@@ -357,6 +358,7 @@
       align-items: center;
       gap: 5px;
       min-width: 0;
+      flex-shrink: 0;
     }
     .cat-tag {
       font-size: 10.5px;
@@ -374,6 +376,7 @@
       flex-wrap: wrap;
       gap: 6px;
       min-width: 0;
+      margin-left: auto;
     }
     .discount-tag {
       font-size: 12px;
@@ -712,7 +715,7 @@
       const cat = getCategory(it);
       return `
         <div class="deal-card">
-          ${it.image ? `<img class="deal-thumb" src="${esc(it.image)}" alt="" loading="lazy" />` : ""}
+          ${it.image ? `<img class="deal-thumb" src="${esc(it.image)}" alt="" loading="lazy" onerror="if(!this.dataset.retried){this.dataset.retried=1;this.src=this.src.split('?')[0]+'?retry='+Date.now();}" />` : ""}
           <div class="deal-body">
             <div class="deal-top">
               <span class="deal-top-left">
