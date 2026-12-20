@@ -85,12 +85,97 @@
       color: #fff;
       border-color: var(--text);
     }
+    .cat-bar {
+      display: flex;
+      gap: 6px;
+      margin: -6px 0 12px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .cat-bar::-webkit-scrollbar { display: none; }
+    .cat-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: #4b5563;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.2;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .cat-btn .cat-count {
+      font-size: 11px;
+      font-weight: 700;
+      color: #8b95a1;
+      background: #f1f4f8;
+      border-radius: 999px;
+      padding: 1px 6px;
+      line-height: 1.5;
+    }
+    .cat-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      box-shadow: 0 3px 8px rgba(255, 75, 75, 0.22);
+    }
+    .cat-btn.active .cat-count {
+      background: rgba(255, 255, 255, 0.24);
+      color: #fff;
+    }
+    .cat-btn.zero { opacity: 0.5; }
     .sort-row {
       display: flex;
       align-items: center;
-      justify-content: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
       gap: 8px;
       margin: -6px 0 14px;
+    }
+    .group-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.2;
+      cursor: pointer;
+      white-space: nowrap;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .group-toggle[hidden] { display: none; }
+    .group-toggle::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      border: 1.5px solid currentColor;
+      box-sizing: border-box;
+    }
+    .group-toggle.active {
+      background: #eef4ff;
+      border-color: #bfdbfe;
+      color: #2563eb;
+    }
+    .group-toggle.active::before { background: currentColor; }
+    .sort-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
     }
     .sort-label {
       font-size: 11.5px;
@@ -192,6 +277,31 @@
       flex-direction: column;
       gap: 10px;
     }
+    .cat-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .cat-section + .cat-section { margin-top: 8px; }
+    .cat-head {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin: 4px 2px 0;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+    .cat-head-count {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--accent);
+      background: #fff0f0;
+      border-radius: 999px;
+      padding: 2px 8px;
+      line-height: 1.5;
+    }
     .deal-card {
       background: var(--card);
       border: 1px solid var(--line);
@@ -239,6 +349,21 @@
     .plat-토쉐 { background: #eff6ff; color: #2563eb; }
     .plat-지큐 { background: #fef9c3; color: #854d0e; }
     .plat-기타 { background: #f3f4f6; color: #4b5563; }
+    .deal-top-left {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+    .cat-tag {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #8b95a1;
+      background: #f2f4f7;
+      border-radius: 6px;
+      padding: 3px 6px;
+      white-space: nowrap;
+    }
     .deal-tags {
       display: flex;
       align-items: center;
@@ -371,12 +496,17 @@
       <button class="filter-btn" data-plat="지큐">G마켓</button>
     </div>
 
+    <div class="cat-bar" id="catBar" role="group" aria-label="카테고리"></div>
+
     <div class="sort-row" id="sortRow" role="group" aria-label="정렬">
-      <span class="sort-label">정렬</span>
-      <div class="sort-group">
-        <button class="sort-btn active" data-sort="default">기본순</button>
-        <button class="sort-btn" data-sort="discount">할인율 높은순</button>
-        <button class="sort-btn" data-sort="price">낮은 가격순</button>
+      <button class="group-toggle" id="groupToggle" type="button" aria-pressed="false">카테고리별 보기</button>
+      <div class="sort-wrap">
+        <span class="sort-label">정렬</span>
+        <div class="sort-group">
+          <button class="sort-btn active" data-sort="default">기본순</button>
+          <button class="sort-btn" data-sort="discount">할인율 높은순</button>
+          <button class="sort-btn" data-sort="price">낮은 가격순</button>
+        </div>
       </div>
     </div>
 
@@ -406,9 +536,80 @@
     const SUPABASE_KEY = "sb_publishable_s6kmXZMAJqIATTd-5JP8Yg_gpX0p8Hd";
     let allItems = [];
     let currentFilter = "ALL";
+    let currentCategory = "ALL";
     let currentSort = "default";
+    let groupByCategory = false;
     let updatedLabel = null;
     const URGENT_MS = 6 * 60 * 60 * 1000;
+
+    // 카테고리 정의: 상품에 category 필드가 있으면 그 값을 우선 사용하고, 없으면 제목 키워드로 자동 분류
+    const CATEGORIES = [
+      { label: "식품·간식", emoji: "🍊", aliases: ["식품", "간식", "음식", "먹거리", "식료품", "food"],
+        keywords: ["감귤", "한라봉", "천혜향", "김치", "겉절이", "아메리카노", "스틱커피", "빽다방", "계란", "유정란", "특대란", "오징어", "건어물", "우거지탕", "갈비", "콤부차", "들기름", "참기름", "라면", "과자", "초콜릿", "젤리", "견과", "아몬드", "호두", "생수", "음료", "주스", "녹차", "홍차", "보리차", "헛개차", "유자차", "매실차", "꿀", "한우", "소고기", "돼지고기", "삼겹살", "앞다리", "닭가슴살", "어묵", "햄", "치즈", "우유", "두유", "빵", "베이커리", "떡", "반찬", "장아찌", "멸치", "미역", "조미김", "소스", "간장", "된장", "고추장", "참치", "스팸", "과일", "사과", "포도", "딸기", "바나나", "망고", "토마토", "양파", "마늘", "감자", "고구마", "야채", "채소", "정육", "스낵", "아이스크림", "원두", "커피스틱", "밀키트", "식품"] },
+      { label: "생필품·욕실", emoji: "🧻", aliases: ["생필품", "욕실", "생활용품", "living", "bath"],
+        keywords: ["생리대", "화장지", "두루마리", "휴지", "티슈", "물티슈", "키친타월", "샴푸", "컨디셔너", "바디워시", "비누", "린스", "섬유유연제", "세탁세제", "빨래", "세탁", "세제", "탈취", "방향제", "건전지", "면도기", "면도날", "기저귀", "청소포", "고무장갑", "쓰레기봉투", "생필품", "욕실"] },
+      { label: "주방·살림", emoji: "🧽", aliases: ["주방", "살림", "주방용품", "kitchen"],
+        keywords: ["식기세척기", "올인원파우더", "뽀숑", "주방세제", "주방", "식기", "설거지", "프라이팬", "후라이팬", "냄비", "식칼", "도마", "밀폐용기", "반찬통", "보관용기", "텀블러", "물병", "머그", "수납", "정리함", "빨래건조대", "선반", "행거", "쓰레기통", "걸레", "밀대", "수세미", "행주", "주방용품", "살림"] },
+      { label: "건강·뷰티", emoji: "💄", aliases: ["건강", "뷰티", "화장품", "헬스", "beauty", "health"],
+        keywords: ["립밤", "립스틱", "립글로스", "멘소래담", "리스테린", "구강", "가글", "치약", "칫솔", "전동칫솔", "치실", "아비노", "더멕사", "아토", "나이트타임", "스킨", "로션", "크림", "토너", "세럼", "앰플", "에센스", "마스크팩", "클렌징", "선크림", "선스틱", "자외선차단", "파운데이션", "쿠션", "메이크업", "비타민", "유산균", "프로바이오틱스", "영양제", "콜라겐", "홍삼", "오메가", "마그네슘", "철분", "루테인", "단백질", "헤어", "두피", "탈모", "밴드", "연고", "파스", "보습", "화장품", "뷰티", "건강"] },
+      { label: "가전·디지털", emoji: "🔌", aliases: ["가전", "디지털", "전자", "가전제품", "digital", "electronics"],
+        keywords: ["커피머신", "커피크러쉬", "크룹스", "멀티탭", "배선차단", "충전기", "케이블", "이어폰", "헤드폰", "블루투스", "스피커", "키보드", "마우스", "모니터", "노트북", "태블릿", "스마트워치", "보조배터리", "공기청정기", "가습기", "제습기", "선풍기", "로봇청소기", "청소기", "전자레인지", "에어프라이어", "밥솥", "토스터", "블렌더", "믹서", "조명", "전구", "가전", "디지털"] }
+    ];
+    const OTHER_CAT = { label: "기타", emoji: "📦", aliases: [], keywords: [] };
+    const ALL_CATS = CATEGORIES.concat([OTHER_CAT]);
+    const CAT_META = {};
+    ALL_CATS.forEach(c => { CAT_META[c.label] = c; });
+    const catMemo = new WeakMap();
+
+    function catKey(s) {
+      return String(s || "").toLowerCase().replace(/[\s·・\/_.()-]+/g, "");
+    }
+
+    function normalizeCategoryValue(raw) {
+      if (raw === null || raw === undefined) return null;
+      const s = catKey(raw);
+      if (!s) return null;
+      for (const c of ALL_CATS) {
+        const names = [c.label, c.label.split("·")[0], c.label.split("·")[1]].concat(c.aliases || []);
+        for (const n of names) {
+          if (n && s === catKey(n)) return c.label;
+        }
+      }
+      for (const c of ALL_CATS) {
+        const names = c.label.split("·").concat(c.aliases || []);
+        for (const n of names) {
+          const k = catKey(n);
+          if (k.length >= 2 && s.indexOf(k) !== -1) return c.label;
+        }
+      }
+      return null;
+    }
+
+    function getCategory(it) {
+      if (!it || typeof it !== "object") return OTHER_CAT.label;
+      if (catMemo.has(it)) return catMemo.get(it);
+      let cat = normalizeCategoryValue(it.category);
+      if (!cat) cat = normalizeCategoryValue(it.cat);
+      if (!cat) {
+        const text = String(it.title || "").toLowerCase();
+        let bestLabel = OTHER_CAT.label;
+        let bestScore = 0;
+        for (const c of CATEGORIES) {
+          let score = 0;
+          for (const kw of c.keywords) {
+            if (text.indexOf(kw.toLowerCase()) !== -1) score += kw.length;
+          }
+          if (score > bestScore) { bestScore = score; bestLabel = c.label; }
+        }
+        cat = bestLabel;
+      }
+      catMemo.set(it, cat);
+      return cat;
+    }
+
+    function catEmoji(label) {
+      return (CAT_META[label] && CAT_META[label].emoji) || OTHER_CAT.emoji;
+    }
 
     // ends_at: "YYYY-MM-DDTHH:mm:ss+09:00" / "YYYY-MM-DD HH:mm" / "YYYY-MM-DD" (오프셋 없으면 KST +09:00)
     function parseEndsAt(v) {
@@ -480,29 +681,8 @@
       return null;
     }
 
-    function render() {
-      const box = document.getElementById("dealList");
-      const pin = document.getElementById("tossPinCard");
-      if (pin) pin.hidden = !(currentFilter === "ALL" || currentFilter === "토쉐");
-      const now = Date.now();
-      const { active, hidden } = splitActive(allItems, now);
-      if (updatedLabel !== null) {
-        document.getElementById("updatedAt").textContent =
-          `${updatedLabel} · 총 ${active.length}개` + (hidden > 0 ? ` · 종료 ${hidden}건 자동 숨김` : "");
-      }
-      const filtered = currentFilter === "ALL"
-        ? active
-        : active.filter(x => x.it.platform === currentFilter);
-
-      if (!filtered.length) {
-        box.innerHTML = (currentFilter === "토쉐"
-          ? '<div class="empty-box">아직 등록된 토스쇼핑 상품이 없어요.<br/>위 고정 배너에서 오늘의 개인별 특가와 토스쇼핑 홈을 확인해 보세요.</div>'
-          : '<div class="empty-box">오늘의 특가템이 아직 업데이트 전이거나<br/>선택한 카테고리의 상품이 없습니다.</div>') +
-          (hidden > 0 ? `<div class="ended-note">· 종료 ${hidden}건 자동 숨김</div>` : "");
-        return;
-      }
-
-      const items = filtered.map(x => ({ ...x, pct: calcDiscountPct(x.it) }));
+    function sortItems(list) {
+      const items = list.slice();
       if (currentSort === "discount") {
         items.sort((a, b) => {
           if (a.pct === null && b.pct === null) return 0;
@@ -520,16 +700,22 @@
           return pa - pb;
         });
       }
+      return items;
+    }
 
-      box.innerHTML = items.map((x, idx) => {
-        const it = x.it;
-        const urgent = x.end !== null && (x.end - now) <= URGENT_MS;
-        return `
+    function cardHtml(x, idx, now, showCatTag) {
+      const it = x.it;
+      const urgent = x.end !== null && (x.end - now) <= URGENT_MS;
+      const cat = getCategory(it);
+      return `
         <div class="deal-card">
           ${it.image ? `<img class="deal-thumb" src="${esc(it.image)}" alt="" loading="lazy" />` : ""}
           <div class="deal-body">
             <div class="deal-top">
-              <span class="plat-badge ${platClass(it.platform)}">${esc(platLabel(it.platform))}</span>
+              <span class="deal-top-left">
+                <span class="plat-badge ${platClass(it.platform)}">${esc(platLabel(it.platform))}</span>
+                ${showCatTag ? `<span class="cat-tag">${esc(catEmoji(cat) + " " + cat)}</span>` : ""}
+              </span>
               <span class="deal-tags">
                 ${urgent ? `<span class="urgent-tag" title="${esc(new Date(x.end).toLocaleString("ko-KR", {timeZone: "Asia/Seoul"}))} 마감">마감 임박</span>` : ""}
                 ${it.discount ? `<span class="discount-tag">${esc(it.discount)}</span>` : ""}
@@ -547,7 +733,82 @@
           </div>
         </div>
       `;
-      }).join("") + (hidden > 0 ? `<div class="ended-note">· 종료 ${hidden}건 자동 숨김</div>` : "");
+    }
+
+    function render() {
+      const box = document.getElementById("dealList");
+      const catBar = document.getElementById("catBar");
+      const groupToggle = document.getElementById("groupToggle");
+      const pin = document.getElementById("tossPinCard");
+      if (pin) pin.hidden = !(currentFilter === "ALL" || currentFilter === "토쉐");
+      const now = Date.now();
+      const { active, hidden } = splitActive(allItems, now);
+      if (updatedLabel !== null) {
+        document.getElementById("updatedAt").textContent =
+          `${updatedLabel} · 총 ${active.length}개` + (hidden > 0 ? ` · 종료 ${hidden}건 자동 숨김` : "");
+      }
+      const platFiltered = currentFilter === "ALL"
+        ? active
+        : active.filter(x => x.it.platform === currentFilter);
+
+      // 카테고리 개수는 현재 플랫폼 필터 안에서 집계 (플랫폼 '전체'면 전체 상품 기준)
+      const catCounts = {};
+      for (const x of platFiltered) {
+        const c = getCategory(x.it);
+        catCounts[c] = (catCounts[c] || 0) + 1;
+      }
+      const chips = [{ label: "전체", emoji: "", count: platFiltered.length }];
+      for (const c of CATEGORIES) chips.push({ label: c.label, emoji: c.emoji, count: catCounts[c.label] || 0 });
+      if (catCounts[OTHER_CAT.label]) chips.push({ label: OTHER_CAT.label, emoji: OTHER_CAT.emoji, count: catCounts[OTHER_CAT.label] });
+      catBar.innerHTML = chips.map(c => {
+        const isActive = currentCategory === c.label;
+        return `<button type="button" class="cat-btn${isActive ? " active" : ""}${c.count === 0 && !isActive ? " zero" : ""}" data-cat="${esc(c.label)}" aria-pressed="${isActive}">${c.emoji ? esc(c.emoji) + " " : ""}${esc(c.label)} <span class="cat-count">${c.count}</span></button>`;
+      }).join("");
+
+      const showGroupToggle = currentCategory === "ALL";
+      if (groupToggle) {
+        groupToggle.hidden = !showGroupToggle;
+        groupToggle.classList.toggle("active", showGroupToggle && groupByCategory);
+        groupToggle.setAttribute("aria-pressed", String(showGroupToggle && groupByCategory));
+      }
+
+      const filtered = currentCategory === "ALL"
+        ? platFiltered
+        : platFiltered.filter(x => getCategory(x.it) === currentCategory);
+
+      if (!filtered.length) {
+        let msg;
+        if (currentFilter === "토쉐" && !platFiltered.length) {
+          msg = "아직 등록된 토스쇼핑 상품이 없어요.<br/>위 고정 배너에서 오늘의 개인별 특가와 토스쇼핑 홈을 확인해 보세요.";
+        } else if (currentCategory !== "ALL") {
+          msg = `선택한 카테고리(${esc(currentCategory)})에 해당하는 특가가 없어요.<br/>다른 카테고리를 눌러보세요.`;
+        } else {
+          msg = "오늘의 특가템이 아직 업데이트 전입니다.";
+        }
+        box.innerHTML = `<div class="empty-box">${msg}</div>` +
+          (hidden > 0 ? `<div class="ended-note">· 종료 ${hidden}건 자동 숨김</div>` : "");
+        return;
+      }
+
+      const items = sortItems(filtered.map(x => ({ ...x, pct: calcDiscountPct(x.it) })));
+      const grouped = showGroupToggle && groupByCategory;
+      let html = "";
+
+      if (grouped) {
+        const order = CATEGORIES.map(c => c.label).concat([OTHER_CAT.label]);
+        const sections = order
+          .map(label => ({ label, items: items.filter(x => getCategory(x.it) === label) }))
+          .filter(s => s.items.length);
+        html = sections.map(sec => `
+          <div class="cat-section">
+            <div class="cat-head">${esc(catEmoji(sec.label) + " " + sec.label)} <span class="cat-head-count">${sec.items.length}</span></div>
+            ${sec.items.map((x, i) => cardHtml(x, i, now, false)).join("")}
+          </div>
+        `).join("");
+      } else {
+        html = items.map((x, idx) => cardHtml(x, idx, now, currentCategory === "ALL")).join("");
+      }
+      box.innerHTML = html + (hidden > 0 ? `<div class="ended-note">· 종료 ${hidden}건 자동 숨김</div>` : "");
     }
 
     document.getElementById("filterBar").addEventListener("click", (e) => {
@@ -565,6 +826,19 @@
       document.querySelectorAll(".sort-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
       currentSort = btn.dataset.sort;
+      render();
+    });
+
+    document.getElementById("catBar").addEventListener("click", (e) => {
+      const btn = e.target.closest(".cat-btn");
+      if (!btn) return;
+      currentCategory = btn.dataset.cat;
+      render();
+    });
+
+    document.getElementById("groupToggle").addEventListener("click", () => {
+      if (currentCategory !== "ALL") return;
+      groupByCategory = !groupByCategory;
       render();
     });
 
