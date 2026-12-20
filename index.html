@@ -62,6 +62,56 @@
       font-size: 12px;
       color: #94a3b8;
     }
+    .kakao-card {
+      background: linear-gradient(135deg, #fffdf0 0%, #fff7c2 100%);
+      border: 1px solid #ffe45c;
+      border-radius: 18px;
+      padding: 16px 16px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 14px rgba(250, 225, 0, 0.18);
+    }
+    .kakao-card-badge {
+      display: inline-block;
+      background: #FEE500;
+      color: #191919;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 9px;
+      letter-spacing: -0.01em;
+    }
+    .kakao-card-title {
+      margin: 0 0 5px;
+      font-size: 16.5px;
+      font-weight: 800;
+      line-height: 1.38;
+      letter-spacing: -0.02em;
+      color: #191f28;
+      word-break: keep-all;
+    }
+    .kakao-card-desc {
+      margin: 0 0 12px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #5b5f66;
+      word-break: keep-all;
+    }
+    .kakao-card-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #FEE500;
+      color: #191919;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.2;
+      padding: 13px 12px;
+      border-radius: 12px;
+      box-shadow: 0 3px 10px rgba(250, 225, 0, 0.28);
+      -webkit-tap-highlight-color: transparent;
+    }
     .filter-bar {
       display: flex;
       gap: 6px;
@@ -483,6 +533,24 @@
       font-size: 11.5px;
       line-height: 1.55;
     }
+    .footer-kakao {
+      margin-top: 12px;
+      text-align: center;
+    }
+    .footer-kakao a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #FEE500;
+      color: #191919;
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 800;
+      line-height: 1.2;
+      padding: 10px 16px;
+      border-radius: 999px;
+      -webkit-tap-highlight-color: transparent;
+    }
   </style>
 </head>
 <body>
@@ -493,6 +561,13 @@
       <p>매일 엄선한 오늘의 실속 특가를 한곳에 모아드려요.</p>
       <div class="updated" id="updatedAt">불러오는 중...</div>
     </div>
+
+    <section class="kakao-card" aria-label="카카오톡 특가 알림방">
+      <div class="kakao-card-badge">💬 카톡 특가 알림방</div>
+      <h2 class="kakao-card-title">사이트에 접속하지 않아도 특가 알림을 받을 수 있어요</h2>
+      <p class="kakao-card-desc">새 특가·품절·가격 변동 소식을 카톡방에서 편하게 받아보세요</p>
+      <a class="kakao-card-btn" href="https://open.kakao.com/o/gBjWQg2i" target="_blank" rel="noopener noreferrer">💬 오픈채팅 입장 →</a>
+    </section>
 
     <div class="filter-bar" id="filterBar">
       <button class="filter-btn active" data-plat="ALL">전체</button>
@@ -534,6 +609,10 @@
       ※ 가격·재고·할인율은 접속 시점에 따라 변동되거나 조기 품절될 수 있습니다.<br />
       ※ 일부 링크는 쿠팡 파트너스, 네이버 브랜드커넥트, 토스 쉐어링크, G마켓 큐레이터 활동의 일환으로 이에 따른 일정액의 수수료를 제공받습니다.<br />
       ※ 제휴 링크가 아직 발급되지 않은 상품은 공식 상품 링크로 먼저 연결되어 있습니다.
+    </div>
+
+    <div class="footer-kakao">
+      <a href="https://open.kakao.com/o/gBjWQg2i" target="_blank" rel="noopener noreferrer">카톡 특가 알림방 참여하기 →</a>
     </div>
   </div>
 
