@@ -24,76 +24,89 @@
     .wrap {
       max-width: 540px;
       margin: 0 auto;
-      padding: 20px 16px 40px;
+      padding: 10px 16px 40px;
     }
     .hero {
       background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
       color: #fff;
-      border-radius: 20px;
-      padding: 22px 20px;
-      margin-bottom: 16px;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+      border-radius: 16px;
+      padding: 9px 16px;
+      margin-bottom: 8px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+    }
+    .hero-top {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
     }
     .hero-badge {
       display: inline-block;
       background: rgba(255, 75, 75, 0.2);
       color: #ff8a8a;
       border: 1px solid rgba(255, 138, 138, 0.35);
-      font-size: 12px;
+      font-size: 9px;
       font-weight: 700;
-      padding: 4px 10px;
+      line-height: 1.2;
+      padding: 2px 6px;
       border-radius: 999px;
-      margin-bottom: 10px;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
     }
     .hero h1 {
-      margin: 0 0 6px;
-      font-size: 22px;
-      line-height: 1.3;
+      margin: 0;
+      font-size: 17px;
+      line-height: 1.25;
       letter-spacing: -0.02em;
+      white-space: nowrap;
     }
     .hero p {
-      margin: 0;
-      font-size: 13px;
+      margin: 2px 0 0;
+      font-size: 11.5px;
       color: #cbd5e1;
-      line-height: 1.5;
+      line-height: 1.35;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .updated {
-      margin-top: 10px;
-      font-size: 12px;
+      margin-top: 2px;
+      font-size: 10.5px;
       color: #94a3b8;
+      line-height: 1.3;
     }
     .kakao-card {
       background: linear-gradient(135deg, #fffdf0 0%, #fff7c2 100%);
       border: 1px solid #ffe45c;
-      border-radius: 18px;
-      padding: 16px 16px 16px;
-      margin-bottom: 14px;
+      border-radius: 14px;
+      padding: 9px 12px;
+      margin-bottom: 8px;
       box-shadow: 0 4px 14px rgba(250, 225, 0, 0.18);
     }
     .kakao-card-badge {
       display: inline-block;
       background: #FEE500;
       color: #191919;
-      font-size: 11.5px;
+      font-size: 10.5px;
       font-weight: 800;
-      padding: 4px 10px;
+      padding: 3px 8px;
       border-radius: 999px;
-      margin-bottom: 9px;
+      margin-bottom: 3px;
       letter-spacing: -0.01em;
     }
     .kakao-card-title {
-      margin: 0 0 5px;
-      font-size: 16.5px;
+      margin: 0 0 2px;
+      font-size: 13.5px;
       font-weight: 800;
-      line-height: 1.38;
+      line-height: 1.3;
       letter-spacing: -0.02em;
       color: #191f28;
       word-break: keep-all;
     }
     .kakao-card-desc {
-      margin: 0 0 12px;
-      font-size: 12.5px;
-      line-height: 1.5;
+      margin: 0 0 6px;
+      font-size: 11px;
+      line-height: 1.4;
       color: #5b5f66;
       word-break: keep-all;
     }
@@ -104,18 +117,18 @@
       background: #FEE500;
       color: #191919;
       text-decoration: none;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 800;
       line-height: 1.2;
-      padding: 13px 12px;
-      border-radius: 12px;
+      padding: 8px 10px;
+      border-radius: 10px;
       box-shadow: 0 3px 10px rgba(250, 225, 0, 0.28);
       -webkit-tap-highlight-color: transparent;
     }
     .filter-bar {
       display: flex;
       gap: 6px;
-      margin-bottom: 14px;
+      margin-bottom: 8px;
       overflow-x: auto;
       padding-bottom: 2px;
     }
@@ -124,8 +137,8 @@
       background: #fff;
       color: var(--muted);
       border-radius: 999px;
-      padding: 7px 13px;
-      font-size: 13px;
+      padding: 6px 12px;
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
@@ -138,9 +151,9 @@
     .cat-bar {
       display: flex;
       gap: 6px;
-      margin: -6px 0 12px;
+      margin: 0 0 6px;
       overflow-x: auto;
-      padding-bottom: 4px;
+      padding-bottom: 3px;
       scrollbar-width: none;
       -webkit-overflow-scrolling: touch;
     }
@@ -156,7 +169,7 @@
       background: #fff;
       color: #4b5563;
       border-radius: 999px;
-      padding: 7px 12px;
+      padding: 6px 11px;
       font-size: 12.5px;
       font-weight: 700;
       line-height: 1.2;
@@ -188,21 +201,20 @@
     .sort-row {
       display: flex;
       align-items: center;
-      justify-content: space-between;
       flex-wrap: wrap;
-      gap: 8px;
-      margin: -6px 0 14px;
+      gap: 4px;
+      margin: 0 0 6px;
     }
     .group-toggle {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       border: 1px solid var(--line);
       background: #fff;
       color: var(--muted);
       border-radius: 999px;
-      padding: 6px 11px;
-      font-size: 12px;
+      padding: 4px 9px;
+      font-size: 11px;
       font-weight: 700;
       line-height: 1.2;
       cursor: pointer;
@@ -227,32 +239,41 @@
     .sort-wrap {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       margin-left: auto;
+      max-width: 100%;
+      min-width: 0;
     }
     .sort-label {
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 600;
       color: var(--muted);
+      flex-shrink: 0;
     }
     .sort-group {
       display: inline-flex;
-      gap: 3px;
-      padding: 3px;
+      gap: 2px;
+      padding: 2px;
       background: #e9edf2;
       border-radius: 10px;
+      overflow-x: auto;
+      max-width: 100%;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
     }
+    .sort-group::-webkit-scrollbar { display: none; }
     .sort-btn {
       border: 0;
       background: transparent;
       color: #4b5563;
       border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 12px;
+      padding: 4px 8px;
+      font-size: 11.5px;
       font-weight: 700;
       line-height: 1.2;
       cursor: pointer;
       white-space: nowrap;
+      flex-shrink: 0;
       -webkit-tap-highlight-color: transparent;
     }
     .sort-btn.active {
@@ -260,12 +281,70 @@
       color: var(--accent);
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.14);
     }
+    .search-bar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      margin: 0 0 6px;
+    }
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      display: inline-flex;
+      align-items: center;
+      color: #9aa4b2;
+      pointer-events: none;
+    }
+    .search-input {
+      width: 100%;
+      height: 34px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: #fff;
+      padding: 0 36px 0 33px;
+      font-size: 13px;
+      color: var(--text);
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .search-input::placeholder { color: #9aa4b2; }
+    .search-input:focus {
+      border-color: #94a3b8;
+      box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.15);
+    }
+    .search-clear {
+      position: absolute;
+      right: 5px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border: 0;
+      border-radius: 50%;
+      background: #eef1f5;
+      color: #6b7684;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .search-clear.show { display: inline-flex; }
+    .search-meta {
+      margin: -4px 2px 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .search-meta[hidden] { display: none; }
     .toss-pin-card {
       background: linear-gradient(135deg, #e8f3ff 0%, #f5faff 100%);
       border: 1px solid #cfe4ff;
-      border-radius: 18px;
-      padding: 18px 16px 16px;
-      margin-bottom: 12px;
+      border-radius: 14px;
+      padding: 8px 12px 9px;
+      margin-bottom: 8px;
       box-shadow: 0 4px 14px rgba(49, 130, 246, 0.10);
     }
     .toss-pin-card[hidden] { display: none; }
@@ -273,44 +352,54 @@
       display: inline-block;
       background: #3182f6;
       color: #fff;
-      font-size: 11.5px;
+      font-size: 10px;
       font-weight: 700;
-      padding: 4px 10px;
+      line-height: 1.2;
+      padding: 2px 7px;
       border-radius: 999px;
-      margin-bottom: 10px;
+      margin-bottom: 2px;
       letter-spacing: -0.01em;
     }
     .toss-pin-title {
-      margin: 0 0 6px;
-      font-size: 18px;
+      margin: 0 0 2px;
+      font-size: 13.5px;
       font-weight: 800;
-      line-height: 1.35;
+      line-height: 1.3;
       letter-spacing: -0.02em;
       color: #191f28;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .toss-pin-desc {
-      margin: 0 0 14px;
-      font-size: 12.5px;
-      line-height: 1.55;
+      margin: 0 0 6px;
+      font-size: 10.5px;
+      line-height: 1.35;
       color: #4e5968;
+      word-break: keep-all;
+    }
+    .toss-pin-fee {
+      font-size: 9.5px;
+      color: #8b95a1;
     }
     .toss-pin-actions {
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
+      flex-wrap: nowrap;
+      gap: 6px;
     }
     .toss-pin-btn {
-      flex: 1 1 140px;
+      flex: 1 1 0;
+      min-width: 0;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       text-align: center;
       text-decoration: none;
-      font-size: 13.5px;
+      font-size: 12.5px;
       font-weight: 700;
       line-height: 1.2;
-      padding: 12px 12px;
-      border-radius: 12px;
+      padding: 6px 6px;
+      border-radius: 9px;
       white-space: nowrap;
       -webkit-tap-highlight-color: transparent;
     }
@@ -318,7 +407,7 @@
       background: #3182f6;
       color: #fff;
       border: 1px solid #3182f6;
-      box-shadow: 0 3px 10px rgba(49, 130, 246, 0.25);
+      box-shadow: 0 2px 8px rgba(49, 130, 246, 0.22);
     }
     .toss-pin-btn.ghost {
       background: #fff;
@@ -557,6 +646,13 @@
       font-size: 14px;
       line-height: 1.6;
     }
+    .empty-box .empty-sub {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 12px;
+      color: #94a3b8;
+      line-height: 1.5;
+    }
     .ended-note {
       text-align: center;
       font-size: 11px;
@@ -595,8 +691,10 @@
 <body>
   <div class="wrap">
     <div class="hero">
-      <div class="hero-badge">DAILY HOT DEALS</div>
-      <h1>🔥 오늘의 특가템 모음</h1>
+      <div class="hero-top">
+        <h1>🔥 오늘의 특가템 모음</h1>
+        <span class="hero-badge">DAILY HOT DEALS</span>
+      </div>
       <p>매일 엄선한 오늘의 실속 특가를 한곳에 모아드려요.</p>
       <div class="updated" id="updatedAt">불러오는 중...</div>
     </div>
@@ -624,16 +722,24 @@
         <span class="sort-label">정렬</span>
         <div class="sort-group">
           <button class="sort-btn active" data-sort="default">기본순</button>
+          <button class="sort-btn" data-sort="latest">최신순</button>
           <button class="sort-btn" data-sort="discount">할인율 높은순</button>
           <button class="sort-btn" data-sort="price">낮은 가격순</button>
         </div>
       </div>
     </div>
 
+    <div class="search-bar" role="search">
+      <span class="search-icon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg></span>
+      <input class="search-input" id="searchInput" type="text" placeholder="상품명·쇼핑몰·카테고리 검색" aria-label="특가 검색" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" />
+      <button class="search-clear" id="searchClear" type="button" aria-label="검색어 지우기">✕</button>
+    </div>
+    <div class="search-meta" id="searchMeta" aria-live="polite" hidden></div>
+
     <section class="toss-pin-card" id="tossPinCard" aria-label="토스쇼핑 고정 특가">
       <div class="toss-pin-badge">토스쇼핑 · 고정 특가</div>
       <h2 class="toss-pin-title">매일 00시 개인별로 바뀌는 토스 오늘의 특가</h2>
-      <p class="toss-pin-desc">접속 시점·계정마다 특가 상품과 가격이 다르게 열려요. 토스쇼핑 쉐어링크 활동의 일환으로 일정액의 수수료를 제공받습니다.</p>
+      <p class="toss-pin-desc">접속 시점·계정마다 특가 상품과 가격이 달라요. <span class="toss-pin-fee">토스쇼핑 쉐어링크 활동으로 일정액의 수수료를 제공받습니다.</span></p>
       <div class="toss-pin-actions">
         <a class="toss-pin-btn primary" href="https://toss.shopping/_m/j5kAYde9" target="_blank" rel="noopener noreferrer sponsored">오늘의 특가 보기 →</a>
         <a class="toss-pin-btn ghost" href="https://toss.shopping/_m/dxbsbCH2" target="_blank" rel="noopener noreferrer sponsored">토스쇼핑 홈 →</a>
@@ -667,7 +773,13 @@
     let dealParam = "";
     let pickedItem = null;
     let autoScrolledToPick = false;
+    let searchQuery = "";
+    let searchTimer = null;
+    let rowDayKey = null;
+    let baseSortYear = new Date().getFullYear();
     const URGENT_MS = 6 * 60 * 60 * 1000;
+    const searchInputEl = document.getElementById("searchInput");
+    const searchClearEl = document.getElementById("searchClear");
 
     // 스레드 전용 딥링크: ?deal=<id | slug | 결정적 키 | 상품 URL 코드 | 상품명>
     try {
@@ -762,10 +874,12 @@
     function splitActive(list, now) {
       const active = [];
       let hidden = 0;
-      for (const it of list || []) {
+      const src = list || [];
+      for (let i = 0; i < src.length; i++) {
+        const it = src[i];
         const end = parseEndsAt(it && it.ends_at);
         if (end !== null && end <= now) { hidden++; continue; }
-        active.push({ it, end });
+        active.push({ it, end, origIdx: i });
       }
       return { active, hidden };
     }
@@ -898,9 +1012,90 @@
       return null;
     }
 
+    // ── 최신순 정렬용 날짜(일자) 키 ─────────────────────────────
+    // studio_logs 상품 항목에는 added_at/checked_at 같은 날짜 필드가 없고 note에 날짜가 섞여 있다.
+    // 1) 항목에 날짜 필드가 있으면 그것을 사용
+    // 2) note에서는 '확인·기준·추가·등록·반영·업데이트·체크'와 같은 확인 시점 날짜만 사용
+    //    (출발·도착·종료·쿠폰·발송 같은 배송/만료 날짜는 최신 추가 날짜가 아니므로 제외)
+    // 3) 날짜가 없거나 같은 날짜인 항목은 원래 배열의 뒤쪽(나중에 추가된 순)이 위로 오게 안정 정렬
+    const DATE_FIELDS = ["added_at", "checked_at", "updated_at", "created_at", "addedAt", "checkedAt", "updatedAt", "createdAt", "date"];
+    const NOTE_CONFIRM_RE = /(확인|기준|추가|등록|반영|업데이트|체크)/;
+    const NOTE_EXCLUDE_RE = /(종료|출발|도착|쿠폰|발송|출고|배송)/;
+    const dateMemo = new WeakMap();
+    const searchMemo = new WeakMap();
+
+    function parseDateField(v) {
+      const s = String(v || "").trim();
+      if (!s) return null;
+      const m = s.match(/(\d{4})[-./](\d{1,2})[-./](\d{1,2})/);
+      if (m) return Number(m[1]) * 10000 + Number(m[2]) * 100 + Number(m[3]);
+      const t = Date.parse(s);
+      if (!isNaN(t)) {
+        const k = new Date(t + 9 * 3600 * 1000);
+        return k.getUTCFullYear() * 10000 + (k.getUTCMonth() + 1) * 100 + k.getUTCDate();
+      }
+      return null;
+    }
+
+    function noteDayKey(note) {
+      const text = String(note || "");
+      if (!text) return null;
+      let best = null;
+      for (const seg of text.split(/\s*[·|]\s*/)) {
+        if (!NOTE_CONFIRM_RE.test(seg) || NOTE_EXCLUDE_RE.test(seg)) continue;
+        const re = /(?:(\d{4})[-./](\d{1,2})[-./](\d{1,2}))|(?:(\d{1,2})\/(\d{1,2}))/g;
+        let m;
+        while ((m = re.exec(seg))) {
+          const y = m[1] ? Number(m[1]) : baseSortYear;
+          const mo = Number(m[1] ? m[2] : m[4]);
+          const da = Number(m[1] ? m[3] : m[5]);
+          if (mo < 1 || mo > 12 || da < 1 || da > 31) continue;
+          const k = y * 10000 + mo * 100 + da;
+          if (best === null || k > best) best = k;
+        }
+      }
+      return best;
+    }
+
+    function itemDayKey(it) {
+      if (!it || typeof it !== "object") return null;
+      if (dateMemo.has(it)) return dateMemo.get(it);
+      let key = null;
+      for (const f of DATE_FIELDS) {
+        if (it[f] !== undefined && it[f] !== null && String(it[f]).trim() !== "") {
+          key = parseDateField(it[f]);
+          if (key) break;
+        }
+      }
+      if (!key) key = noteDayKey(it.note);
+      dateMemo.set(it, key);
+      return key;
+    }
+
+    function normSearch(s) {
+      return String(s || "").toLowerCase().replace(/\s+/g, "");
+    }
+
+    function searchHaystack(it) {
+      if (!it || typeof it !== "object") return "";
+      if (searchMemo.has(it)) return searchMemo.get(it);
+      const hay = normSearch([
+        it.title, platLabel(it.platform), it.platform, getCategory(it), it.note
+      ].join(" "));
+      searchMemo.set(it, hay);
+      return hay;
+    }
+
     function sortItems(list) {
       const items = list.slice();
-      if (currentSort === "discount") {
+      if (currentSort === "latest") {
+        items.sort((a, b) => {
+          const da = itemDayKey(a.it) || rowDayKey || 0;
+          const db = itemDayKey(b.it) || rowDayKey || 0;
+          if (db !== da) return db - da;
+          return (b.origIdx || 0) - (a.origIdx || 0);
+        });
+      } else if (currentSort === "discount") {
         items.sort((a, b) => {
           if (a.pct === null && b.pct === null) return 0;
           if (a.pct === null) return 1;
@@ -931,7 +1126,7 @@
             <div class="flag-row">${isPick ? `<span class="flag-badge pick">✨ 오늘의 픽</span>` : ""}${isHot ? `<span class="flag-badge hot">🔥 오늘의 HOT</span>` : ""}</div>` : "";
       return `
         <div class="${cardClass}"${isPick ? ' id="pickCard"' : ""} data-deal="${esc(dealKey(it))}">
-          ${it.image ? `<img class="deal-thumb" src="${esc(it.image)}" alt="" loading="lazy" onerror="if(!this.dataset.retried){this.dataset.retried=1;this.src=this.src.split('?')[0]+'?retry='+Date.now();}" />` : ""}
+          ${it.image ? `<img class="deal-thumb" src="${esc(it.image)}" alt="" loading="lazy" decoding="async" onerror="if(!this.dataset.retried){this.dataset.retried=1;this.src=this.src.split('?')[0]+'?retry='+Date.now();}" />` : ""}
           <div class="deal-body">${flagRow}
             <div class="deal-top">
               <span class="deal-top-left">
@@ -1007,13 +1202,30 @@
         groupToggle.setAttribute("aria-pressed", String(showGroupToggle && groupByCategory));
       }
 
-      const filtered = currentCategory === "ALL"
+      const categoryFiltered = currentCategory === "ALL"
         ? platFiltered
         : platFiltered.filter(x => getCategory(x.it) === currentCategory);
+      // 검색: 이미 로드된 items 배열을 메모리에서만 부분일치 필터링 (추가 네트워크 요청 없음)
+      const filtered = searchQuery
+        ? categoryFiltered.filter(x => searchHaystack(x.it).indexOf(searchQuery) !== -1)
+        : categoryFiltered;
+
+      const searchMeta = document.getElementById("searchMeta");
+      if (searchMeta) {
+        if (searchQuery) {
+          searchMeta.hidden = false;
+          searchMeta.textContent = `‘${searchInputEl.value.trim()}’ 검색 결과 ${filtered.length}개`;
+        } else {
+          searchMeta.hidden = true;
+          searchMeta.textContent = "";
+        }
+      }
 
       if (!filtered.length) {
         let msg;
-        if (currentFilter === "토쉐" && !platFiltered.length) {
+        if (searchQuery) {
+          msg = `“${esc(searchInputEl.value.trim())}” 검색 결과가 없어요.<br/><span class="empty-sub">다른 단어로 검색하거나 검색어를 지워보세요.</span>`;
+        } else if (currentFilter === "토쉐" && !platFiltered.length) {
           msg = "아직 등록된 토스쇼핑 상품이 없어요.<br/>위 고정 배너에서 오늘의 개인별 특가와 토스쇼핑 홈을 확인해 보세요.";
         } else if (currentCategory !== "ALL") {
           msg = `선택한 카테고리(${esc(currentCategory)})에 해당하는 특가가 없어요.<br/>다른 카테고리를 눌러보세요.`;
@@ -1105,6 +1317,34 @@
       render();
     });
 
+    // 검색 입력: ~80ms 디바운스 후 메모리 필터링만 다시 렌더링
+    searchInputEl.addEventListener("input", () => {
+      searchClearEl.classList.toggle("show", searchInputEl.value.trim().length > 0);
+      clearTimeout(searchTimer);
+      const val = searchInputEl.value;
+      searchTimer = setTimeout(() => {
+        searchQuery = normSearch(val);
+        render();
+      }, 80);
+    });
+    searchInputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        clearTimeout(searchTimer);
+        searchQuery = normSearch(searchInputEl.value);
+        render();
+        searchInputEl.blur();
+      }
+    });
+    searchClearEl.addEventListener("click", () => {
+      clearTimeout(searchTimer);
+      searchInputEl.value = "";
+      searchClearEl.classList.remove("show");
+      searchQuery = "";
+      render();
+      searchInputEl.focus();
+    });
+
     async function loadDeals() {
       try {
         const res = await fetch(
@@ -1128,6 +1368,11 @@
         allItems = Array.isArray(parsed) ? parsed : (parsed.items || []);
         const dateText = (parsed && parsed.updated_at) ? parsed.updated_at : latest.created_at.slice(0, 10);
         updatedLabel = `업데이트: ${dateText}`;
+        const dm = String((parsed && parsed.updated_at) || "").match(/(\d{4})[-./](\d{1,2})[-./](\d{1,2})/) || String(dateText).match(/(\d{4})[-./](\d{1,2})[-./](\d{1,2})/);
+        if (dm) {
+          baseSortYear = Number(dm[1]);
+          rowDayKey = Number(dm[1]) * 10000 + Number(dm[2]) * 100 + Number(dm[3]);
+        }
         render();
       } catch (err) {
         document.getElementById("updatedAt").textContent = "불러오기 오류";
