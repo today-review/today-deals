@@ -530,6 +530,7 @@
     .plat-브커 { background: #ecfdf5; color: #059669; }
     .plat-토쉐 { background: #eff6ff; color: #2563eb; }
     .plat-지큐 { background: #fef9c3; color: #854d0e; }
+    .plat-오큐 { background: #e0f7ff; color: #0369a1; }
     .plat-기타 { background: #f3f4f6; color: #4b5563; }
     .deal-top-left {
       display: flex;
@@ -711,7 +712,7 @@
         <span>네이버</span><span>쿠팡</span><span>G마켓</span><span>컬리</span><span>11번가</span><span>SSG</span><span>GS SHOP</span><span>CJ온스타일</span><span>오늘의집</span>
       </div>
       <p>동일 옵션·배송비를 비교해 선별해요. 상품별 확인한 판매처는 다를 수 있어요.</p>
-      <p class="market-affiliate">제휴 링크 운영: 네이버 쇼핑커넥트 · 쿠팡파트너스 · G마켓 큐레이터</p>
+      <p class="market-affiliate">제휴 링크 운영: 네이버 쇼핑커넥트 · 쿠팡파트너스 · G마켓 큐레이터 · 오늘의집 큐레이터</p>
     </section>
 
     <section class="kakao-card" aria-label="카카오톡 특가 알림방">
@@ -727,6 +728,7 @@
       <button class="filter-btn" data-plat="브커">네이버</button>
       <button class="filter-btn" data-plat="토쉐">토스쇼핑</button>
       <button class="filter-btn" data-plat="지큐">G마켓</button>
+      <button class="filter-btn" data-plat="오큐">오늘의집</button>
     </div>
 
     <div class="cat-bar" id="catBar" role="group" aria-label="카테고리"></div>
@@ -767,7 +769,7 @@
 
     <div class="notice">
       ※ 가격·재고·할인율은 접속 시점에 따라 변동되거나 조기 품절될 수 있습니다.<br />
-      ※ 일부 링크는 쿠팡 파트너스, 네이버 브랜드커넥트, 토스 쉐어링크, G마켓 큐레이터 활동의 일환으로 이에 따른 일정액의 수수료를 제공받습니다.<br />
+      ※ 일부 링크는 쿠팡 파트너스, 네이버 브랜드커넥트, 토스 쉐어링크, G마켓 큐레이터, 오늘의집 큐레이터 활동의 일환으로 이에 따른 일정액의 수수료를 제공받습니다.<br />
       ※ 제휴 링크가 아직 발급되지 않은 상품은 공식 상품 링크로 먼저 연결되어 있습니다.
     </div>
 
@@ -900,7 +902,7 @@
     }
 
     function platClass(p) {
-      if (p === "쿠파스" || p === "브커" || p === "토쉐" || p === "지큐") return "plat-" + p;
+      if (p === "쿠파스" || p === "브커" || p === "토쉐" || p === "지큐" || p === "오큐") return "plat-" + p;
       return "plat-기타";
     }
 
@@ -909,6 +911,7 @@
       if (p === "브커") return "네이버";
       if (p === "토쉐") return "토스 쉐어링크";
       if (p === "지큐") return "G마켓";
+      if (p === "오큐") return "오늘의집";
       return p || "특가";
     }
 
