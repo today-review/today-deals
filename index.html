@@ -686,6 +686,12 @@
       border-radius: 999px;
       -webkit-tap-highlight-color: transparent;
     }
+    .market-compare { background:#fff; border:1px solid #e5e8eb; border-radius:14px; padding:10px 12px; margin-bottom:8px; }
+    .market-compare h2 { margin:0 0 6px; font-size:13px; font-weight:800; color:#25344b; letter-spacing:-.03em; }
+    .market-chips { display:flex; flex-wrap:wrap; gap:4px; }
+    .market-chips span { padding:4px 8px; border-radius:999px; background:#f1f5f9; color:#34445b; border:1px solid #e2e8f0; font-size:11px; font-weight:700; line-height:1.2; white-space:nowrap; }
+    .market-compare p { margin:6px 0 0; font-size:10.5px; color:#6b7684; line-height:1.4; word-break:keep-all; }
+    .market-compare .market-affiliate { color:#475569; }
   </style>
 </head>
 <body>
@@ -698,6 +704,15 @@
       <p>매일 엄선한 오늘의 실속 특가를 한곳에 모아드려요.</p>
       <div class="updated" id="updatedAt">불러오는 중...</div>
     </div>
+
+    <section class="market-compare" aria-label="특가 비교 대상 쇼핑몰">
+      <h2>특가를 비교하는 쇼핑몰</h2>
+      <div class="market-chips" aria-label="비교 대상">
+        <span>네이버</span><span>쿠팡</span><span>G마켓</span><span>컬리</span><span>11번가</span><span>SSG</span><span>GS SHOP</span><span>CJ온스타일</span><span>오늘의집</span>
+      </div>
+      <p>동일 옵션·배송비를 비교해 선별해요. 상품별 확인한 판매처는 다를 수 있어요.</p>
+      <p class="market-affiliate">제휴 링크 운영: 네이버 쇼핑커넥트 · 쿠팡파트너스 · G마켓 큐레이터</p>
+    </section>
 
     <section class="kakao-card" aria-label="카카오톡 특가 알림방">
       <div class="kakao-card-badge">💬 카톡 특가 알림방</div>
