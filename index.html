@@ -494,6 +494,9 @@
       background: linear-gradient(135deg, #ff4b4b 0%, #ff7a3d 100%);
       box-shadow: 0 2px 6px rgba(255, 75, 75, 0.24);
     }
+    .deal-media { display:flex; flex-direction:column; align-items:center; gap:5px; flex-shrink:0; width:76px; }
+    .deal-timer { width:100%; text-align:center; background:#fff0f0; color:#bd2342; border-radius:7px; padding:4px 2px; font-size:10px; font-weight:800; line-height:1.2; white-space:nowrap; font-variant-numeric:tabular-nums; }
+    .deal-timer strong { display:block; font-size:12px; letter-spacing:-0.3px; }
     .deal-thumb {
       width: 76px;
       height: 76px;
@@ -787,6 +790,7 @@
     let currentSort = "default";
     let groupByCategory = false;
     let updatedLabel = null;
+    let nextExpiry = null;
     let dealParam = "";
     let pickedItem = null;
     let autoScrolledToPick = false;
@@ -1133,9 +1137,34 @@
       return items;
     }
 
+    function remainingText(end, now) {
+      const sec = Math.max(0, Math.ceil((end - now) / 1000));
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      return [h, m, s].map(v => String(v).padStart(2, "0")).join(":");
+    }
+
+    function displayNote(note, hasTimer) {
+      return String(note || "").split(/\s*·\s*/).filter(part =>
+        !/제휴\s*도착\s*(확인|예정)|제휴\s*링크\s*발급\s*예정|종료\s*시각\s*미확인/.test(part) &&
+        !/^\s*쿠팡\s+제휴\s+링크\s*$/.test(part) &&
+        !(hasTimer && /종료\s*(예정)?\s*$/.test(part) && /\d{1,2}:\d{2}/.test(part))
+      ).join(" · ");
+    }
+
+    function tickCountdowns() {
+      const now = Date.now();
+      if (nextExpiry !== null && now >= nextExpiry) { render(); return; }
+      document.querySelectorAll(".deal-timer strong[data-end]").forEach(el => {
+        el.textContent = remainingText(Number(el.dataset.end), now);
+      });
+    }
+
     function cardHtml(x, idx, now, showCatTag) {
       const it = x.it;
-      const urgent = x.end !== null && (x.end - now) <= URGENT_MS;
+      const hasTimer = x.end !== null && /[T ]\d{2}:\d{2}/.test(String(it.ends_at || ""));
+      const note = displayNote(it.note, hasTimer);
       const cat = getCategory(it);
       const isPick = !!x.picked;
       const isHot = !!x.hot;
@@ -1144,7 +1173,7 @@
             <div class="flag-row">${isPick ? `<span class="flag-badge pick">✨ 오늘의 픽</span>` : ""}${isHot ? `<span class="flag-badge hot">🔥 오늘의 HOT</span>` : ""}</div>` : "";
       return `
         <div class="${cardClass}"${isPick ? ' id="pickCard"' : ""} data-deal="${esc(dealKey(it))}">
-          ${it.image ? `<img class="deal-thumb" src="${esc(it.image)}" alt="" loading="lazy" decoding="async" onerror="if(!this.dataset.retried){this.dataset.retried=1;this.src=this.src.split('?')[0]+'?retry='+Date.now();}" />` : ""}
+          ${it.image || hasTimer ? `<div class="deal-media">${hasTimer ? `<div class="deal-timer">남은 시간<strong data-end="${x.end}">${remainingText(x.end, now)}</strong></div>` : ""}${it.image ? `<img class="deal-thumb" src="${esc(it.image)}" alt="" loading="lazy" decoding="async" onerror="if(!this.dataset.retried){this.dataset.retried=1;this.src=this.src.split('?')[0]+'?retry='+Date.now();}" />` : ""}</div>` : ""}
           <div class="deal-body">${flagRow}
             <div class="deal-top">
               <span class="deal-top-left">
@@ -1152,12 +1181,11 @@
                 ${showCatTag ? `<span class="cat-tag">${esc(catEmoji(cat) + " " + cat)}</span>` : ""}
               </span>
               <span class="deal-tags">
-                ${urgent ? `<span class="urgent-tag" title="${esc(new Date(x.end).toLocaleString("ko-KR", {timeZone: "Asia/Seoul"}))} 마감">마감 임박</span>` : ""}
                 ${it.discount ? `<span class="discount-tag">${esc(it.discount)}</span>` : ""}
               </span>
             </div>
             <div class="deal-title">${idx + 1}. ${esc(it.title)}</div>
-            ${it.note ? `<div class="deal-note">${esc(it.note)}</div>` : ""}
+            ${note ? `<div class="deal-note">${esc(note)}</div>` : ""}
             <div class="deal-bottom">
               <div class="deal-price-row">
                 ${x.pct !== null ? `<span class="deal-pct">${x.pct}%</span>` : ""}
@@ -1178,6 +1206,7 @@
       if (pin) pin.hidden = !(currentFilter === "ALL" || currentFilter === "토쉐");
       const now = Date.now();
       const { active, hidden } = splitActive(allItems, now);
+      nextExpiry = active.reduce((min, x) => x.end === null ? min : min === null ? x.end : Math.min(min, x.end), null);
 
       // 딥링크 픽: active 목록에서만 찾는다. 만료·없는 상품이면 조용히 일반 목록.
       let resolvedPick = null;
@@ -1399,6 +1428,8 @@
     }
 
     loadDeals();
+    setInterval(tickCountdowns, 1000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) tickCountdowns(); });
   </script>
 </body>
 </html>
