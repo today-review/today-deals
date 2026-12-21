@@ -699,6 +699,48 @@
     .market-chips span { padding:4px 8px; border-radius:999px; background:#f1f5f9; color:#34445b; border:1px solid #e2e8f0; font-size:11px; font-weight:700; line-height:1.2; white-space:nowrap; }
     .market-compare p { margin:6px 0 0; font-size:10.5px; color:#6b7684; line-height:1.4; word-break:keep-all; }
     .market-compare .market-affiliate { color:#475569; }
+    .feedback-panel {
+      margin: 12px 0 20px;
+      padding: 14px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+    }
+    .feedback-panel h2 { margin: 0 0 6px; font-size: 15px; }
+    .feedback-panel p { margin: 0; color: #4e5968; font-size: 13px; line-height: 1.55; }
+    .feedback-panel label { display: block; margin: 10px 0 5px; font-size: 14px; font-weight: 700; }
+    .feedback-panel textarea {
+      width: 100%;
+      min-height: 80px;
+      padding: 9px 10px;
+      border: 1px solid #9ca5b0;
+      border-radius: 8px;
+      color: var(--text);
+      font: inherit;
+      font-size: 16px;
+      resize: vertical;
+    }
+    .feedback-panel textarea:focus-visible, .feedback-panel button:focus-visible {
+      outline: 2px solid #2453a3;
+      outline-offset: 2px;
+    }
+    .feedback-actions { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+    .feedback-actions button {
+      min-height: 44px;
+      padding: 8px 16px;
+      border: 0;
+      border-radius: 9px;
+      background: #273449;
+      color: #fff;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .feedback-actions button:disabled { background: #e5e8eb; color: #4e5968; cursor: default; }
+    .feedback-panel .feedback-result { min-height: 1.55em; margin-top: 4px; }
+    .feedback-panel .feedback-result[data-state="error"] { color: #9b2730; }
+    .feedback-panel .feedback-result[data-state="success"] { color: #17643c; }
   </style>
 </head>
 <body>
@@ -783,6 +825,22 @@
     <div class="footer-kakao">
       <a href="https://open.kakao.com/o/gBjWQg2i" target="_blank" rel="noopener noreferrer">카톡 특가 알림방 참여하기 →</a>
     </div>
+
+    <section class="feedback-panel" aria-labelledby="feedbackTitle">
+      <h2 id="feedbackTitle">소소한 의견 및 피드백</h2>
+      <p id="feedbackHelp">3~500자로 남겨주세요. 의견은 관리자만 확인합니다. 이름, 연락처, 주소, 링크 등 개인정보는 적지 말아주세요.</p>
+      <form id="dealFeedbackForm" autocomplete="off" novalidate>
+        <label for="dealFeedbackMessage">의견</label>
+        <textarea id="dealFeedbackMessage" rows="3" aria-describedby="feedbackHelp feedbackCount" required></textarea>
+        <div hidden aria-hidden="true"><input type="text" id="dealFeedbackWebsite" tabindex="-1" autocomplete="off" aria-label="비워 두세요"></div>
+        <div class="feedback-actions">
+          <p id="feedbackCount">0 / 500자</p>
+          <button type="submit" id="dealFeedbackSend" disabled>의견 보내기</button>
+        </div>
+        <p id="feedbackResult" class="feedback-result" role="status" aria-live="polite" aria-atomic="true"></p>
+      </form>
+      <noscript><p>의견을 보내려면 JavaScript를 켜주세요.</p></noscript>
+    </section>
   </div>
 
   <script>
@@ -1530,7 +1588,103 @@
       }
     }
 
+    function initDealFeedback() {
+      const form = document.getElementById("dealFeedbackForm");
+      const input = document.getElementById("dealFeedbackMessage");
+      const trap = document.getElementById("dealFeedbackWebsite");
+      const counter = document.getElementById("feedbackCount");
+      const result = document.getElementById("feedbackResult");
+      const button = document.getElementById("dealFeedbackSend");
+      const rpcUrl = new URL("rpc/submit_deal_feedback", SUPABASE_URL);
+      const cooldownMs = 5000;
+      let sending = false;
+      let nextSubmitAt = 0;
+
+      function size() {
+        return Array.from(input.value.trim()).length;
+      }
+
+      function valid(length) {
+        return length >= 3 && length <= 500;
+      }
+
+      function updateForm() {
+        const length = size();
+        counter.textContent = `${length} / 500자`;
+        input.setAttribute("aria-invalid", String(length > 500));
+        button.disabled = sending || !valid(length) || Date.now() < nextSubmitAt;
+      }
+
+      function report(message, state) {
+        result.textContent = message;
+        result.dataset.state = state;
+      }
+
+      const messages = {
+        invalid: "의견을 3~500자로 적어주세요.",
+        sensitive: "연락처나 링크처럼 보이는 내용을 빼고 다시 보내주세요.",
+        duplicate: "같은 의견이 최근에 접수됐습니다.",
+        limited: "지금은 접수 한도에 도달했습니다. 나중에 다시 보내주세요.",
+        busy: "동시에 들어온 의견을 처리 중입니다. 잠시 후 다시 보내주세요."
+      };
+      const unavailable = "지금은 전송할 수 없습니다. 작성한 의견은 그대로 두었습니다.";
+
+      input.addEventListener("input", updateForm);
+      form.addEventListener("submit", async event => {
+        event.preventDefault();
+        if (sending || Date.now() < nextSubmitAt) return;
+        if (!valid(size())) {
+          report(messages.invalid, "error");
+          input.focus();
+          return;
+        }
+        if (trap.value) {
+          report(unavailable, "error");
+          return;
+        }
+
+        sending = true;
+        input.readOnly = true;
+        form.setAttribute("aria-busy", "true");
+        nextSubmitAt = Date.now() + cooldownMs;
+        setTimeout(updateForm, cooldownMs);
+        updateForm();
+        report("의견을 보내는 중입니다.", "pending");
+        try {
+          const response = await fetch(rpcUrl, {
+            method: "POST",
+            headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+            credentials: "omit",
+            referrerPolicy: "no-referrer",
+            cache: "no-store",
+            redirect: "error",
+            signal: AbortSignal.timeout(10000),
+            body: JSON.stringify({ p_message: input.value.trim() })
+          });
+          if (!response.ok) throw new Error("feedback request failed");
+          const outcome = await response.json();
+          if (outcome === "accepted") {
+            input.value = "";
+            report("의견을 보냈습니다. 감사합니다.", "success");
+          } else {
+            const message = typeof outcome === "string" && Object.hasOwn(messages, outcome)
+              ? messages[outcome] : unavailable;
+            report(message, "error");
+          }
+        } catch {
+          report(unavailable, "error");
+        } finally {
+          sending = false;
+          input.readOnly = false;
+          form.removeAttribute("aria-busy");
+          updateForm();
+        }
+      });
+      updateForm();
+    }
+
     initDealAnalytics();
+    initDealFeedback();
     loadDeals();
     setInterval(tickCountdowns, 1000);
     document.addEventListener("visibilitychange", () => { if (!document.hidden) tickCountdowns(); });
