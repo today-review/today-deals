@@ -776,7 +776,8 @@
     <div class="notice">
       ※ 가격·재고·할인율은 접속 시점에 따라 변동되거나 조기 품절될 수 있습니다.<br />
       ※ 일부 링크는 쿠팡 파트너스, 네이버 브랜드커넥트, 토스 쉐어링크, G마켓 큐레이터, 오늘의집 큐레이터 활동의 일환으로 이에 따른 일정액의 수수료를 제공받습니다.<br />
-      ※ 제휴 링크가 아직 발급되지 않은 상품은 공식 상품 링크로 먼저 연결되어 있습니다.
+      ※ 제휴 링크가 아직 발급되지 않은 상품은 공식 상품 링크로 먼저 연결되어 있습니다.<br />
+      ※ 방문·유입·상품 클릭은 별도 추적 쿠키 없이 <a href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener noreferrer">GoatCounter</a>로 집계합니다. 구매 여부는 수집하지 않습니다.
     </div>
 
     <div class="footer-kakao">
@@ -1164,6 +1165,33 @@
       });
     }
 
+    // 이 키는 통계 전용입니다. 상품명·규격·수량이 같으면 판매처와 링크가 바뀌어도 유지됩니다.
+    // 상품명을 바꾸는 경우 기존 카드에서 산출된 키를 상품의 analytics_id로 유지합니다.
+    function analyticsProductKey(item) {
+      if (typeof item.analytics_id === "string" && /^p-[0-9a-f]{16}$/.test(item.analytics_id)) {
+        return item.analytics_id;
+      }
+      const title = String(item.title ?? "").normalize("NFKC").toLowerCase()
+        .replace(/(\d)\s+(?=(?:ml|kg|g|l|개|팩|롤|매)(?:\b|\s|$))/gu, "$1")
+        .replace(/\s*×\s*/g, "x")
+        .replace(/(\d[a-z]*)\s*x\s*(?=\d)/g, "$1x")
+        .replace(/\s+/g, " ").trim();
+      if (!title) return "";
+      let hash = 0xcbf29ce484222325n;
+      for (const byte of new TextEncoder().encode(title)) {
+        hash = BigInt.asUintN(64, (hash ^ BigInt(byte)) * 0x100000001b3n);
+      }
+      return "p-" + hash.toString(16).padStart(16, "0");
+    }
+
+    function analyticsProductTitle(title) {
+      const text = String(title ?? "");
+      if (/https?:\/\/|www\.|[^\s@]+@[^\s@]+\.[^\s@]+|(?:^|[?&]|\s)(?:affiliate|aff|utm_\w+|subid)=/i.test(text)) {
+        return "상품 클릭";
+      }
+      return Array.from(text).slice(0, 140).join("");
+    }
+
     function cardHtml(x, idx, now, showCatTag) {
       const it = x.it;
       const hasTimer = x.end !== null && /[T ]\d{2}:\d{2}/.test(String(it.ends_at || ""));
@@ -1175,7 +1203,7 @@
       const flagRow = (isPick || isHot) ? `
             <div class="flag-row">${isPick ? `<span class="flag-badge pick">✨ 오늘의 픽</span>` : ""}${isHot ? `<span class="flag-badge hot">🔥 오늘의 HOT</span>` : ""}</div>` : "";
       return `
-        <div class="${cardClass}"${isPick ? ' id="pickCard"' : ""} data-deal="${esc(dealKey(it))}">
+        <div class="${cardClass}"${isPick ? ' id="pickCard"' : ""} data-deal="${esc(dealKey(it))}" data-analytics-product="${analyticsProductKey(it)}"${x.end === null ? "" : ` data-analytics-end="${x.end}"`}>
           ${it.image || hasTimer ? `<div class="deal-media">${hasTimer ? `<div class="deal-timer">남은 시간<strong data-end="${x.end}">${remainingText(x.end, now)}</strong></div>` : ""}${it.image ? `<img class="deal-thumb" src="${esc(it.image)}" alt="" loading="lazy" decoding="async" onerror="if(!this.dataset.retried){this.dataset.retried=1;this.src=this.src.split('?')[0]+'?retry='+Date.now();}" />` : ""}</div>` : ""}
           <div class="deal-body">${flagRow}
             <div class="deal-top">
@@ -1194,7 +1222,7 @@
                 ${x.pct !== null ? `<span class="deal-pct">${x.pct}%</span>` : ""}
                 <div class="deal-price">${esc(it.price || "")}</div>
               </div>
-              <a class="deal-link" href="${esc(it.url)}" target="_blank" rel="noopener noreferrer">특가 보러가기 →</a>
+              <a class="deal-link" href="${esc(it.url)}" data-analytics-title="${esc(analyticsProductTitle(it.title))}" target="_blank" rel="noopener noreferrer">특가 보러가기 →</a>
             </div>
           </div>
         </div>
@@ -1436,6 +1464,73 @@
       url.searchParams.set("v", String(Date.now()));
       window.location.replace(url.toString());
     });
+    function initDealAnalytics() {
+      if (location.origin !== "https://today-review.github.io" ||
+          !["/today-deals/", "/today-deals/index.html"].includes(location.pathname) ||
+          window.top !== window) return;
+
+      const list = document.getElementById("dealList");
+      if (!list || list.dataset.analyticsBound) return;
+      list.dataset.analyticsBound = "true";
+
+      const params = new URLSearchParams(location.search);
+      const sources = new Set(["threads", "instagram", "kakao", "blog", "direct"]);
+      const sourceParam = (params.get("utm_source") || "").trim().toLowerCase();
+      let source = sources.has(sourceParam) ? sourceParam : "direct";
+      if (!sourceParam && document.referrer) {
+        try {
+          const host = new URL(document.referrer).hostname;
+          const knownReferrers = {
+            "threads.com": "threads", "www.threads.com": "threads",
+            "threads.net": "threads", "www.threads.net": "threads",
+            "instagram.com": "instagram", "www.instagram.com": "instagram",
+            "l.instagram.com": "instagram", "open.kakao.com": "kakao",
+            "talk.kakao.com": "kakao", "blog.naver.com": "blog", "m.blog.naver.com": "blog"
+          };
+          if (Object.hasOwn(knownReferrers, host)) source = knownReferrers[host];
+        } catch { /* Unknown referrers are grouped under direct. */ }
+      }
+
+      const cleanUtm = new URLSearchParams({ utm_source: source });
+      const campaign = (params.get("utm_campaign") || "").trim().toLowerCase();
+      if (source !== "direct" || campaign === "today-deals" || campaign === "today_deals") {
+        cleanUtm.set("utm_campaign", "today-deals");
+      }
+
+      // 수동 /count 호출만 사용합니다. SDK의 자동 페이지뷰와 전체 쿼리 수집을 사용하지 않습니다.
+      function count(path, event, title) {
+        if (document.prerendering || navigator.webdriver) return;
+        const data = new URLSearchParams({ p: path, e: event ? "1" : "0", r: source, t: title });
+        data.set("q", cleanUtm.toString());
+        try {
+          fetch("https://today-review.goatcounter.com/count?" + data, {
+            mode: "no-cors", credentials: "omit", referrerPolicy: "no-referrer",
+            cache: "no-store", keepalive: true
+          }).catch(() => {});
+        } catch { /* 브라우저가 분석 요청을 막아도 상품 탐색은 계속됩니다. */ }
+      }
+
+      function trackProduct(event) {
+        if (event.defaultPrevented || (event.type === "auxclick" && event.button !== 1)) return;
+        const link = event.target.closest("a.deal-link");
+        const card = link?.closest("[data-analytics-product]");
+        const key = card?.dataset.analyticsProduct;
+        if (!key || !/^p-[0-9a-f]{16}$/.test(key)) return;
+        if (card.dataset.analyticsEnd && Number(card.dataset.analyticsEnd) <= Date.now()) return;
+        count("product-click/" + key, true, link.dataset.analyticsTitle);
+      }
+
+      list.addEventListener("click", trackProduct);
+      list.addEventListener("auxclick", trackProduct);
+      const countPage = () => count("/today-deals/", false, "오늘의 특가템");
+      if (document.prerendering) {
+        document.addEventListener("prerenderingchange", countPage, { once: true });
+      } else {
+        countPage();
+      }
+    }
+
+    initDealAnalytics();
     loadDeals();
     setInterval(tickCountdowns, 1000);
     document.addEventListener("visibilitychange", () => { if (!document.hidden) tickCountdowns(); });
