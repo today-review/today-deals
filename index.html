@@ -69,6 +69,9 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    .hero-update-row { display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; margin-top:3px; }
+    .refresh-btn { border:1px solid #64748b; background:#334155; color:#fff; border-radius:8px; padding:6px 9px; font-size:11px; font-weight:700; white-space:nowrap; cursor:pointer; }
+    .refresh-btn:active { background:#475569; }
     .updated {
       margin-top: 2px;
       font-size: 10.5px;
@@ -706,7 +709,7 @@
         <span class="hero-badge">DAILY HOT DEALS</span>
       </div>
       <p>매일 엄선한 오늘의 실속 특가를 한곳에 모아드려요.</p>
-      <div class="updated" id="updatedAt">불러오는 중...</div>
+      <div class="hero-update-row"><div class="updated" id="updatedAt">불러오는 중...</div><button class="refresh-btn" id="refreshDeals" type="button" aria-label="최신 특가 새로고침">↻ 최신 특가 새로고침</button></div>
     </div>
 
     <section class="market-compare" aria-label="특가 비교 대상 쇼핑몰">
@@ -1397,6 +1400,7 @@
         const res = await fetch(
           `${SUPABASE_URL}?select=id,title,body,created_at&channel=eq.${encodeURIComponent("오늘의특가")}&status=eq.${encodeURIComponent("라이브")}&order=id.desc&limit=1`,
           {
+            cache: "no-store",
             headers: {
               apikey: SUPABASE_KEY,
               Authorization: `Bearer ${SUPABASE_KEY}`,
@@ -1427,6 +1431,11 @@
       }
     }
 
+    document.getElementById("refreshDeals").addEventListener("click", () => {
+      const url = new URL(window.location.href);
+      url.searchParams.set("v", String(Date.now()));
+      window.location.replace(url.toString());
+    });
     loadDeals();
     setInterval(tickCountdowns, 1000);
     document.addEventListener("visibilitychange", () => { if (!document.hidden) tickCountdowns(); });
