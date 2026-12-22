@@ -786,8 +786,8 @@
       <div class="sort-wrap">
         <span class="sort-label">정렬</span>
         <div class="sort-group">
-          <button class="sort-btn active" data-sort="default">기본순</button>
-          <button class="sort-btn" data-sort="latest">최신순</button>
+          <button class="sort-btn" data-sort="default">기본순</button>
+          <button class="sort-btn active" data-sort="latest">최신순</button>
           <button class="sort-btn" data-sort="discount">할인율 높은순</button>
           <button class="sort-btn" data-sort="price">낮은 가격순</button>
         </div>
@@ -849,7 +849,7 @@
     let allItems = [];
     let currentFilter = "ALL";
     let currentCategory = "ALL";
-    let currentSort = "default";
+    let currentSort = "latest";
     let groupByCategory = false;
     let updatedLabel = null;
     let nextExpiry = null;
@@ -858,8 +858,6 @@
     let autoScrolledToPick = false;
     let searchQuery = "";
     let searchTimer = null;
-    let rowDayKey = null;
-    let baseSortYear = new Date().getFullYear();
     const URGENT_MS = 6 * 60 * 60 * 1000;
     const searchInputEl = document.getElementById("searchInput");
     const searchClearEl = document.getElementById("searchClear");
@@ -1096,64 +1094,12 @@
       return null;
     }
 
-    // ── 최신순 정렬용 날짜(일자) 키 ─────────────────────────────
-    // studio_logs 상품 항목에는 added_at/checked_at 같은 날짜 필드가 없고 note에 날짜가 섞여 있다.
-    // 1) 항목에 날짜 필드가 있으면 그것을 사용
-    // 2) note에서는 '확인·기준·추가·등록·반영·업데이트·체크'와 같은 확인 시점 날짜만 사용
-    //    (출발·도착·종료·쿠폰·발송 같은 배송/만료 날짜는 최신 추가 날짜가 아니므로 제외)
-    // 3) 날짜가 없거나 같은 날짜인 항목은 원래 배열의 뒤쪽(나중에 추가된 순)이 위로 오게 안정 정렬
-    const DATE_FIELDS = ["added_at", "checked_at", "updated_at", "created_at", "addedAt", "checkedAt", "updatedAt", "createdAt", "date"];
-    const NOTE_CONFIRM_RE = /(확인|기준|추가|등록|반영|업데이트|체크)/;
-    const NOTE_EXCLUDE_RE = /(종료|출발|도착|쿠폰|발송|출고|배송)/;
-    const dateMemo = new WeakMap();
     const searchMemo = new WeakMap();
 
-    function parseDateField(v) {
-      const s = String(v || "").trim();
-      if (!s) return null;
-      const m = s.match(/(\d{4})[-./](\d{1,2})[-./](\d{1,2})/);
-      if (m) return Number(m[1]) * 10000 + Number(m[2]) * 100 + Number(m[3]);
-      const t = Date.parse(s);
-      if (!isNaN(t)) {
-        const k = new Date(t + 9 * 3600 * 1000);
-        return k.getUTCFullYear() * 10000 + (k.getUTCMonth() + 1) * 100 + k.getUTCDate();
-      }
-      return null;
-    }
-
-    function noteDayKey(note) {
-      const text = String(note || "");
-      if (!text) return null;
-      let best = null;
-      for (const seg of text.split(/\s*[·|]\s*/)) {
-        if (!NOTE_CONFIRM_RE.test(seg) || NOTE_EXCLUDE_RE.test(seg)) continue;
-        const re = /(?:(\d{4})[-./](\d{1,2})[-./](\d{1,2}))|(?:(\d{1,2})\/(\d{1,2}))/g;
-        let m;
-        while ((m = re.exec(seg))) {
-          const y = m[1] ? Number(m[1]) : baseSortYear;
-          const mo = Number(m[1] ? m[2] : m[4]);
-          const da = Number(m[1] ? m[3] : m[5]);
-          if (mo < 1 || mo > 12 || da < 1 || da > 31) continue;
-          const k = y * 10000 + mo * 100 + da;
-          if (best === null || k > best) best = k;
-        }
-      }
-      return best;
-    }
-
-    function itemDayKey(it) {
-      if (!it || typeof it !== "object") return null;
-      if (dateMemo.has(it)) return dateMemo.get(it);
-      let key = null;
-      for (const f of DATE_FIELDS) {
-        if (it[f] !== undefined && it[f] !== null && String(it[f]).trim() !== "") {
-          key = parseDateField(it[f]);
-          if (key) break;
-        }
-      }
-      if (!key) key = noteDayKey(it.note);
-      dateMemo.set(it, key);
-      return key;
+    function registrationTime(item) {
+      const value = item?.added_at ?? item?.addedAt ?? item?.registered_at ?? item?.registeredAt;
+      if (typeof value !== "string" || !value.trim()) return NaN;
+      return Date.parse(value);
     }
 
     function normSearch(s) {
@@ -1173,11 +1119,11 @@
     function sortItems(list) {
       const items = list.slice();
       if (currentSort === "latest") {
+        // 기존 라이브 상품에는 등록 시각이 없어, 추가 순서를 전체 필터에서 일관되게 사용한다.
+        const hasRegistrationTimes = allItems.every(it => Number.isFinite(registrationTime(it)));
         items.sort((a, b) => {
-          const da = itemDayKey(a.it) || rowDayKey || 0;
-          const db = itemDayKey(b.it) || rowDayKey || 0;
-          if (db !== da) return db - da;
-          return (b.origIdx || 0) - (a.origIdx || 0);
+          const timeOrder = hasRegistrationTimes ? registrationTime(b.it) - registrationTime(a.it) : 0;
+          return timeOrder || b.origIdx - a.origIdx;
         });
       } else if (currentSort === "discount") {
         items.sort((a, b) => {
@@ -1505,11 +1451,6 @@
         allItems = Array.isArray(parsed) ? parsed : (parsed.items || []);
         const dateText = (parsed && parsed.updated_at) ? parsed.updated_at : latest.created_at.slice(0, 10);
         updatedLabel = `업데이트: ${dateText}`;
-        const dm = String((parsed && parsed.updated_at) || "").match(/(\d{4})[-./](\d{1,2})[-./](\d{1,2})/) || String(dateText).match(/(\d{4})[-./](\d{1,2})[-./](\d{1,2})/);
-        if (dm) {
-          baseSortYear = Number(dm[1]);
-          rowDayKey = Number(dm[1]) * 10000 + Number(dm[2]) * 100 + Number(dm[3]);
-        }
         render();
       } catch (err) {
         document.getElementById("updatedAt").textContent = "불러오기 오류";
