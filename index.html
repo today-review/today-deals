@@ -1142,11 +1142,14 @@
     function sortItems(list) {
       const items = list.slice();
       if (currentSort === "latest") {
-        // 기존 라이브 상품에는 등록 시각이 없어, 추가 순서를 전체 필터에서 일관되게 사용한다.
-        const hasRegistrationTimes = allItems.every(it => Number.isFinite(registrationTime(it)));
         items.sort((a, b) => {
-          const timeOrder = hasRegistrationTimes ? registrationTime(b.it) - registrationTime(a.it) : 0;
-          return timeOrder || b.origIdx - a.origIdx;
+          const aTime = registrationTime(a.it);
+          const bTime = registrationTime(b.it);
+          const aHasTime = Number.isFinite(aTime);
+          const bHasTime = Number.isFinite(bTime);
+          if (aHasTime && bHasTime) return bTime - aTime;
+          if (aHasTime !== bHasTime) return aHasTime ? -1 : 1;
+          return b.origIdx - a.origIdx;
         });
       } else if (currentSort === "discount") {
         items.sort((a, b) => {
