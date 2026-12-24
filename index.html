@@ -72,7 +72,7 @@
     .hero-update-row { display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; margin-top:3px; }
     .refresh-btn { border:1px solid #64748b; background:#334155; color:#fff; border-radius:8px; padding:6px 9px; font-size:11px; font-weight:700; white-space:nowrap; cursor:pointer; }
     .refresh-btn:active { background:#475569; }
-    .updated {
+    .updated { word-break: keep-all;
       margin-top: 2px;
       font-size: 10.5px;
       color: #94a3b8;
@@ -1286,7 +1286,7 @@
 
       if (updatedLabel !== null) {
         document.getElementById("updatedAt").textContent =
-          `${updatedLabel} · 총 ${active.length}개` + (hidden > 0 ? ` · 종료 ${hidden}건 자동 숨김` : "");
+          `${updatedLabel} · 총 ${active.length}개` + (hidden > 0 ? ` · 종료 ${hidden}건 자동 숨김` : "");
       }
       const platFiltered = currentFilter === "ALL"
         ? active
@@ -1480,7 +1480,9 @@
         const parsed = JSON.parse(latest.body);
         allItems = Array.isArray(parsed) ? parsed : (parsed.items || []);
         const dateText = (parsed && parsed.updated_at) ? parsed.updated_at : latest.created_at.slice(0, 10);
-        updatedLabel = `업데이트: ${dateText}`;
+        const isoDate = /^[0-9]{4}-[0-9]{2}-[0-9]{2}T.*(?:Z|[+-][0-9]{2}:[0-9]{2})$/i.test(dateText) ? new Date(dateText) : null;
+        const displayDate = isoDate && Number.isFinite(isoDate.getTime()) ? new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(isoDate) : dateText;
+        updatedLabel = `업데이트: ${displayDate}`;
         render();
       } catch (err) {
         document.getElementById("updatedAt").textContent = "불러오기 오류";
