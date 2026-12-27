@@ -642,6 +642,17 @@
       color: #111827;
       white-space: nowrap;
     }
+    .deal-price-down {
+      flex-shrink: 0;
+      border-radius: 6px;
+      padding: 3px 5px;
+      background: #e7f5ee;
+      color: #146345;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
     .deal-link {
       display: inline-flex;
       align-items: center;
@@ -870,6 +881,7 @@
     </section>
   </div>
 
+  <script src="./deal-price-changes.js"></script>
   <script>
     const SUPABASE_URL = "https://rthfmwfivvmtksmlayjs.supabase.co/rest/v1/studio_logs";
     const SUPABASE_KEY = "sb_publishable_s6kmXZMAJqIATTd-5JP8Yg_gpX0p8Hd";
@@ -1256,6 +1268,7 @@
               <div class="deal-price-row">
                 ${x.pct !== null ? `<span class="deal-pct">${x.pct}%</span>` : ""}
                 <div class="deal-price">${esc(it.price || "")}</div>
+                ${window.dealPriceChanges?.isPriceDown(it) ? '<span class="deal-price-down">가격 DOWN</span>' : ""}
               </div>
               <a class="deal-link" href="${esc(it.url)}" data-analytics-title="${esc(analyticsProductTitle(it.title))}" target="_blank" rel="noopener noreferrer">특가 보러가기 →</a>
             </div>
