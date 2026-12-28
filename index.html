@@ -643,11 +643,14 @@
       white-space: nowrap;
     }
     .deal-price-down {
-      flex-shrink: 0;
+      align-self: flex-end;
+      max-width: 100%;
+      border: 1px solid #9be3c6;
       border-radius: 6px;
       padding: 3px 5px;
-      background: #e7f5ee;
-      color: #146345;
+      background: #d9faeb;
+      color: #105238;
+      box-shadow: 0 0 8px #30c89055;
       font-size: 11px;
       font-weight: 700;
       line-height: 1.2;
@@ -1243,6 +1246,8 @@
       const it = x.it;
       const hasTimer = x.end !== null && /[T ]\d{2}:\d{2}/.test(String(it.ends_at || ""));
       const note = displayNote(it.note, hasTimer);
+      const priceDownBadge = window.dealPriceChanges?.isPriceDown(it)
+        ? '<span class="deal-price-down">가격 DOWN</span>' : "";
       const cat = getCategory(it);
       const isPick = !!x.picked;
       const isHot = !!x.hot;
@@ -1251,7 +1256,7 @@
             <div class="flag-row">${isPick ? `<span class="flag-badge pick">✨ 오늘의 픽</span>` : ""}${isHot ? `<span class="flag-badge hot">🔥 오늘의 HOT</span>` : ""}</div>` : "";
       return `
         <div class="${cardClass}"${isPick ? ' id="pickCard"' : ""} data-deal="${esc(dealKey(it))}" data-analytics-product="${analyticsProductKey(it)}"${x.end === null ? "" : ` data-analytics-end="${x.end}"`}>
-          ${it.image || hasTimer ? `<div class="deal-media">${hasTimer ? `<div class="deal-timer">남은 시간<strong data-end="${x.end}">${remainingText(x.end, now)}</strong></div>` : ""}${it.image ? `<img class="deal-thumb" src="${esc(it.image)}" alt="" loading="lazy" decoding="async" onerror="if(!this.dataset.retried){this.dataset.retried=1;this.src=this.src.split('?')[0]+'?retry='+Date.now();}" />` : ""}</div>` : ""}
+          ${it.image || hasTimer || priceDownBadge ? `<div class="deal-media">${hasTimer ? `<div class="deal-timer">남은 시간<strong data-end="${x.end}">${remainingText(x.end, now)}</strong></div>` : ""}${it.image ? `<img class="deal-thumb" src="${esc(it.image)}" alt="" loading="lazy" decoding="async" onerror="if(!this.dataset.retried){this.dataset.retried=1;this.src=this.src.split('?')[0]+'?retry='+Date.now();}" />` : ""}${priceDownBadge}</div>` : ""}
           <div class="deal-body">${flagRow}
             <div class="deal-top">
               <span class="deal-top-left">
@@ -1268,7 +1273,6 @@
               <div class="deal-price-row">
                 ${x.pct !== null ? `<span class="deal-pct">${x.pct}%</span>` : ""}
                 <div class="deal-price">${esc(it.price || "")}</div>
-                ${window.dealPriceChanges?.isPriceDown(it) ? '<span class="deal-price-down">가격 DOWN</span>' : ""}
               </div>
               <a class="deal-link" href="${esc(it.url)}" data-analytics-title="${esc(analyticsProductTitle(it.title))}" target="_blank" rel="noopener noreferrer">특가 보러가기 →</a>
             </div>
