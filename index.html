@@ -643,18 +643,54 @@
       white-space: nowrap;
     }
     .deal-price-down {
-      align-self: flex-end;
-      max-width: 100%;
-      border: 1px solid #9be3c6;
-      border-radius: 6px;
-      padding: 3px 5px;
-      background: #d9faeb;
-      color: #105238;
-      box-shadow: 0 0 8px #30c89055;
+      position: absolute;
+      top: -8px;
+      right: 14px;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      overflow: hidden;
+      border-radius: 999px;
+      padding: 3px 9px;
+      background: linear-gradient(120deg, #059669 0%, #10b981 55%, #06b6d4 100%);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(5, 150, 105, 0.35);
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 800;
       line-height: 1.2;
+      letter-spacing: -0.01em;
       white-space: nowrap;
+      pointer-events: none;
+    }
+    .deal-price-down::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 45%;
+      background: linear-gradient(100deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.62) 50%, rgba(255, 255, 255, 0) 100%);
+      transform: translateX(-140%) skewX(-20deg);
+      animation: priceDownShimmer 2.4s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .deal-card.price-down-card {
+      position: relative;
+      border: 1.5px solid #10b981;
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.10), 0 3px 12px rgba(16, 185, 129, 0.16);
+      animation: priceDownCardGlow 2.6s ease-in-out infinite;
+    }
+    @keyframes priceDownCardGlow {
+      0%, 100% { box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.10), 0 3px 12px rgba(16, 185, 129, 0.16); }
+      50% { box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.18), 0 6px 20px rgba(16, 185, 129, 0.30); }
+    }
+    @keyframes priceDownShimmer {
+      0% { transform: translateX(-140%) skewX(-20deg); }
+      55%, 100% { transform: translateX(340%) skewX(-20deg); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .deal-card.price-down-card { animation: none; }
+      .deal-price-down::after { animation: none; display: none; }
     }
     .deal-link {
       display: inline-flex;
@@ -675,6 +711,7 @@
       .deal-pct { font-size: 13px; padding: 3px 6px; }
       .deal-price { font-size: 15px; }
       .deal-link { padding: 8px 11px; font-size: 12.5px; }
+      .deal-price-down { right: 12px; padding: 3px 8px; font-size: 10.5px; }
     }
     .empty-box {
       background: #fff;
@@ -1246,17 +1283,19 @@
       const it = x.it;
       const hasTimer = x.end !== null && /[T ]\d{2}:\d{2}/.test(String(it.ends_at || ""));
       const note = displayNote(it.note, hasTimer);
-      const priceDownBadge = window.dealPriceChanges?.isPriceDown(it)
-        ? '<span class="deal-price-down">가격 DOWN</span>' : "";
+      const isPriceDown = !!window.dealPriceChanges?.isPriceDown(it);
+      const priceDownBadge = isPriceDown
+        ? '<span class="deal-price-down">✦ 가격 DOWN</span>' : "";
       const cat = getCategory(it);
       const isPick = !!x.picked;
       const isHot = !!x.hot;
-      const cardClass = "deal-card" + (isHot ? " hot-card" : "") + (isPick ? " pick-card" : "");
+      const cardClass = "deal-card" + (isHot ? " hot-card" : "") + (isPick ? " pick-card" : "") + (isPriceDown ? " price-down-card" : "");
       const flagRow = (isPick || isHot) ? `
             <div class="flag-row">${isPick ? `<span class="flag-badge pick">✨ 오늘의 픽</span>` : ""}${isHot ? `<span class="flag-badge hot">🔥 오늘의 HOT</span>` : ""}</div>` : "";
       return `
         <div class="${cardClass}"${isPick ? ' id="pickCard"' : ""} data-deal="${esc(dealKey(it))}" data-analytics-product="${analyticsProductKey(it)}"${x.end === null ? "" : ` data-analytics-end="${x.end}"`}>
-          ${it.image || hasTimer || priceDownBadge ? `<div class="deal-media">${hasTimer ? `<div class="deal-timer">남은 시간<strong data-end="${x.end}">${remainingText(x.end, now)}</strong></div>` : ""}${it.image ? `<img class="deal-thumb" src="${esc(it.image)}" alt="" loading="lazy" decoding="async" onerror="if(!this.dataset.retried){this.dataset.retried=1;this.src=this.src.split('?')[0]+'?retry='+Date.now();}" />` : ""}${priceDownBadge}</div>` : ""}
+          ${priceDownBadge}
+          ${it.image || hasTimer ? `<div class="deal-media">${hasTimer ? `<div class="deal-timer">남은 시간<strong data-end="${x.end}">${remainingText(x.end, now)}</strong></div>` : ""}${it.image ? `<img class="deal-thumb" src="${esc(it.image)}" alt="" loading="lazy" decoding="async" onerror="if(!this.dataset.retried){this.dataset.retried=1;this.src=this.src.split('?')[0]+'?retry='+Date.now();}" />` : ""}</div>` : ""}
           <div class="deal-body">${flagRow}
             <div class="deal-top">
               <span class="deal-top-left">
