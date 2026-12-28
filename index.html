@@ -642,6 +642,18 @@
       color: #111827;
       white-space: nowrap;
     }
+    .price-down-card .deal-price-row { flex-wrap: wrap; }
+    .deal-price-change {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .deal-price-before, .deal-price-arrow {
+      color: #64748b;
+      font-size: 12px;
+    }
+    .deal-price-before { text-decoration: line-through; }
     .deal-price-down {
       position: absolute;
       top: -8px;
@@ -1311,7 +1323,12 @@
             <div class="deal-bottom">
               <div class="deal-price-row">
                 ${x.pct !== null ? `<span class="deal-pct">${x.pct}%</span>` : ""}
-                <div class="deal-price">${esc(it.price || "")}</div>
+                ${isPriceDown ? `
+                  <span class="deal-price-change">
+                    <s class="deal-price-before">${it.price_down.from.toLocaleString("ko-KR")}원</s>
+                    <span class="deal-price-arrow">→</span>
+                    <strong class="deal-price">${it.price_down.to.toLocaleString("ko-KR")}원</strong>
+                  </span>` : `<div class="deal-price">${esc(it.price || "")}</div>`}
               </div>
               <a class="deal-link" href="${esc(it.url)}" data-analytics-title="${esc(analyticsProductTitle(it.title))}" target="_blank" rel="noopener noreferrer">특가 보러가기 →</a>
             </div>
